@@ -24,14 +24,14 @@ export default function NetlifyForm({ name, fields, submitLabel }: { name: strin
 
   if (state === "sent") {
     return (
-      <div className="rounded-2xl bg-turf-500/10 p-6 text-navy-900" role="status">
+      <div className="rounded-2xl bg-turf-500/10 p-6 text-club-900" role="status">
         <p className="text-lg font-bold">Thanks, we&apos;ve got it.</p>
-        <p className="mt-1 text-sm text-navy-900/70">Someone from the club will reply within a few days.</p>
+        <p className="mt-1 text-sm text-club-900/70">Someone from the club will reply within a few days.</p>
       </div>
     );
   }
 
-  const input = "mt-1 w-full rounded-xl border border-navy-900/20 bg-white px-4 py-3 text-base outline-none focus:border-navy-900 focus:ring-2 focus:ring-gold-400";
+  const input = "mt-1 w-full rounded-xl border border-club-900/20 bg-white px-4 py-3 text-base outline-none focus:border-club-900 focus:ring-2 focus:ring-accent-400";
   return (
     <form name={name} onSubmit={onSubmit} className="space-y-4">
       <input type="hidden" name="form-name" value={name} />
@@ -51,7 +51,7 @@ export default function NetlifyForm({ name, fields, submitLabel }: { name: strin
           )}
         </label>
       ))}
-      <button disabled={state === "sending"} className="rounded-full bg-navy-900 px-6 py-3 font-semibold text-white hover:bg-navy-800 disabled:opacity-60">
+      <button disabled={state === "sending"} className="rounded-full bg-club-900 px-6 py-3 font-semibold text-white hover:bg-club-800 disabled:opacity-60">
         {state === "sending" ? "Sending…" : submitLabel}
       </button>
       {state === "error" && <p className="text-sm text-red-600">Something went wrong. Please email info@aisc.org.nz instead.</p>}

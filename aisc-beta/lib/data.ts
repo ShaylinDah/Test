@@ -16,8 +16,8 @@ export type Team = {
 };
 
 export const teams: Team[] = [
-  { slug: "men-championship", name: "Men's Championship", code: "hockey", group: "Senior men", grade: "Championship Men", training: "Tue and Thu, 7:30 to 9:00 pm", coachEmail: "hockey@aisc.org.nz", blurb: "Our top men's side. Fast, structured hockey and a pathway for youth players stepping up." },
-  { slug: "men-division-1", name: "Men's Division 1", code: "hockey", group: "Senior men", grade: "Saturday Division 1 Men", training: "Mon, 7:30 to 9:00 pm", coachEmail: "hockey@aisc.org.nz", blurb: "Competitive Saturday hockey with a strong club culture. New players welcome." },
+  { slug: "premier-men", name: "Premier Men", code: "hockey", group: "Senior men", grade: "Auckland Premier Men", training: "Tue, 6:00 pm, Avondale College", coachEmail: "hockey@aisc.org.nz", blurb: "Our top men's side. Fast, structured hockey and a pathway for youth players stepping up." },
+  { slug: "premier-reserve", name: "Premier Reserve Men", code: "hockey", group: "Senior men", grade: "Auckland Premier Reserve Men", training: "Tue, 6:00 pm, Avondale College", coachEmail: "hockey@aisc.org.nz", blurb: "Competitive Saturday hockey with a strong club culture. New players welcome." },
   { slug: "men-masters", name: "Men's Masters", code: "hockey", group: "Masters", grade: "Masters Men O35", training: "Wed, 7:00 to 8:30 pm", coachEmail: "hockey@aisc.org.nz", blurb: "For players over 35 who still love the game, and the post-match catch-up." },
   { slug: "women-division-1", name: "Women's Division 1", code: "hockey", group: "Senior women", grade: "Saturday Division 1 Women", training: "Tue, 7:00 to 8:30 pm", coachEmail: "hockey@aisc.org.nz", blurb: "A growing women's programme with coaching for every level of experience." },
   { slug: "women-division-2", name: "Women's Division 2", code: "hockey", group: "Senior women", grade: "Saturday Division 2 Women", training: "Tue, 7:00 to 8:30 pm", coachEmail: "hockey@aisc.org.nz", blurb: "Social, friendly and competitive. A great first team for returning players." },
@@ -39,21 +39,21 @@ export type Fixture = {
 
 // Sample round. Opponents and venues are placeholders.
 export const thisWeekend: Fixture[] = [
-  { team: "juniors-year-1-4", opponent: "Harbour City", date: "2027-04-17", time: "9:00 am", venue: "Turf 2, Lloyd Elsmore Park", home: true },
-  { team: "juniors-year-5-8", opponent: "Eastern Stars", date: "2027-04-17", time: "10:00 am", venue: "Turf 2, Lloyd Elsmore Park", home: true },
+  { team: "juniors-year-1-4", opponent: "Harbour City", date: "2027-04-17", time: "9:00 am", venue: "Turf 2, Avondale College", home: true },
+  { team: "juniors-year-5-8", opponent: "Eastern Stars", date: "2027-04-17", time: "10:00 am", venue: "Turf 2, Avondale College", home: true },
   { team: "women-division-2", opponent: "Westgate", date: "2027-04-17", time: "12:30 pm", venue: "Turf 1, Auckland Grammar", home: false },
-  { team: "women-division-1", opponent: "Central United", date: "2027-04-17", time: "2:00 pm", venue: "Turf 1, Lloyd Elsmore Park", home: true },
-  { team: "men-division-1", opponent: "North Shore Hawks", date: "2027-04-17", time: "3:30 pm", venue: "Turf 1, Lloyd Elsmore Park", home: true },
-  { team: "men-championship", opponent: "Southern Districts", date: "2027-04-17", time: "5:00 pm", venue: "Turf 1, Lloyd Elsmore Park", home: true },
+  { team: "women-division-1", opponent: "Central United", date: "2027-04-17", time: "2:00 pm", venue: "Turf 1, Avondale College", home: true },
+  { team: "premier-reserve", opponent: "North Shore Hawks", date: "2027-04-17", time: "3:30 pm", venue: "Turf 1, Avondale College", home: true },
+  { team: "premier-men", opponent: "Southern Districts", date: "2027-04-17", time: "5:00 pm", venue: "Turf 1, Avondale College", home: true },
   { team: "youth-u18", opponent: "Harbour City", date: "2027-04-18", time: "11:00 am", venue: "Turf 2, Auckland Grammar", home: false },
-  { team: "men-masters", opponent: "Eastern Stars", date: "2027-04-18", time: "1:00 pm", venue: "Turf 1, Lloyd Elsmore Park", home: true },
+  { team: "men-masters", opponent: "Eastern Stars", date: "2027-04-18", time: "1:00 pm", venue: "Turf 1, Avondale College", home: true },
 ];
 
 export type Result = { team: string; opponent: string; date: string; us: number; them: number };
 
 export const results: Result[] = [
-  { team: "men-championship", opponent: "Harbour City", date: "2027-04-10", us: 3, them: 1 },
-  { team: "men-division-1", opponent: "Westgate", date: "2027-04-10", us: 2, them: 2 },
+  { team: "premier-men", opponent: "Harbour City", date: "2027-04-10", us: 3, them: 1 },
+  { team: "premier-reserve", opponent: "Westgate", date: "2027-04-10", us: 2, them: 2 },
   { team: "women-division-1", opponent: "Eastern Stars", date: "2027-04-10", us: 4, them: 0 },
   { team: "women-division-2", opponent: "North Shore Hawks", date: "2027-04-10", us: 1, them: 3 },
   { team: "youth-u18", opponent: "Central United", date: "2027-04-11", us: 5, them: 2 },
@@ -80,56 +80,131 @@ export function ladderFor(slug: string): LadderRow[] {
   return [our, ...others].sort((a, b) => b.pts - a.pts || b.gd - a.gd || a.team.localeCompare(b.team));
 }
 
-export type Post = { slug: string; title: string; date: string; category: string; excerpt: string; body: string[] };
+export type Post = { slug: string; title: string; date: string; category: string; excerpt: string; body: string[]; source?: string; image?: string };
 
 export const posts: Post[] = [
   {
-    slug: "registrations-2027",
-    title: "2027 winter registrations open soon",
-    date: "2027-02-01",
-    category: "Club news",
-    excerpt: "Seniors, youth and juniors: here is everything you need to sign up for the 2027 hockey season through PlayHQ.",
-    body: [
-      "Registrations for the 2027 winter hockey season open through PlayHQ in February. Use the Join AISC page to find the right form for you in three quick questions.",
-      "Early-bird pricing runs until mid-April. If cost is a barrier, talk to us confidentially. We never want fees to stop someone playing.",
-      "New to hockey? Come along to a have-a-go session in March. Sticks are available to borrow.",
-    ],
-  },
-  {
-    slug: "agm-2026",
+    slug: "sgm-agm-2026",
     title: "Special and Annual General Meeting 2026",
     date: "2026-11-10",
     category: "Governance",
-    excerpt: "Notice of the club's Special and Annual General Meeting, with the agenda and papers for members.",
+    excerpt: "Members are called to the SGM and AGM on Sunday 29 November 2026 at Michaels Avenue Community Centre, Ellerslie.",
     body: [
-      "All members are invited to the Special and Annual General Meeting. The agenda, annual report and financial statements are available in the Documents section.",
-      "This is sample text for the beta preview. The real post is published by the club committee.",
+      "The Special General Meeting runs from 2:00 to 2:30 pm, followed by the Annual General Meeting from 2:30 to 5:00 pm, on Sunday 29 November 2026.",
+      "Venue: Michaels Avenue Community Centre, 12 Elwood Place, Ellerslie. The meetings are in person only, and a quorum of 20 eligible members is needed.",
+      "The SGM will vote on ratifying Revision 6 of the club constitution. The AGM covers membership eligibility and presidential nominations.",
+      "Associate or affiliate membership costs $25. Apply in writing to the secretary, pay the fee and sign the AISC Code of Conduct.",
     ],
+    source: "https://www.aisc.org.nz/news-feed/special-amp-annual-general-meeting-2026",
   },
   {
-    slug: "round-1-wrap",
-    title: "Round 1 wrap: a winning start for the women",
-    date: "2027-04-11",
-    category: "Match report",
-    excerpt: "Women's Division 1 opened with a 4-0 win, the Championship men won 3-1, and the youth side put five past Central.",
+    slug: "constitution-update-2026",
+    title: "Ratified constitution: communication update",
+    date: "2026-06-05",
+    category: "Governance",
+    excerpt: "The outcome of the 17 May 2026 SGM, lodging of the ratified constitution, and an 8-week feedback period for members.",
     body: [
-      "A big opening weekend for AISC. Women's Division 1 set the tone with a 4-0 win, built on a strong press and two goals from penalty corners.",
-      "The Championship men came from behind to win 3-1, while the U18 youth side scored five in a free-flowing game.",
-      "Sample match report for the beta preview. In the full site, scores come straight from PlayHQ and volunteers add the story.",
+      "Members ratified the club constitution at the Special General Meeting on 17 May 2026, and it has been lodged.",
+      "A feedback period of eight weeks opened on 20 May 2026. Feedback goes to the club secretary.",
     ],
+    source: "https://www.aisc.org.nz/news-feed/aiscnbspratified-constitution-communication-update",
+  },
+  {
+    slug: "may-newsletter-2026",
+    title: "May Newsletter 2026",
+    date: "2026-06-05",
+    category: "Newsletter",
+    excerpt: "The President on the King's Birthday NZISA tournament in Palmerston North, team reports, and the 2026 club calendar.",
+    body: [
+      "The President's message covers the King's Birthday weekend NZISA hockey tournament in Palmerston North, with team reports and results.",
+      "The newsletter also sets out the 2026 calendar, including the mid-season social, club photos day and the Prize Giving and 90-Year Celebration.",
+      "AISC will host the King's Birthday Weekend Tournament in 2027.",
+    ],
+    source: "https://www.aisc.org.nz/news-feed/may-newsletter-2026",
+    image: "https://static1.squarespace.com/static/5e4cc75eaf3715758ae2e16a/t/6a2202d6e87a261d8f8fcd25/1780613852214/8af2c022-7beb-f8a9-7da1-b54c948ff1b9.png?format=1000w",
   },
   {
     slug: "strategic-plan-2026",
-    title: "Our Strategic Plan 2026",
+    title: "Strategic Plan 2026",
     date: "2026-03-12",
     category: "Governance",
-    excerpt: "Where AISC is heading: growing junior and women's hockey, better facilities and stronger community partnerships.",
-    body: [
-      "The committee has published the club's strategic plan. It sets out priorities for player growth, coaching, facilities and partnerships.",
-      "Sample summary for the beta preview.",
-    ],
+    excerpt: "The committee's plan for the club's next chapter.",
+    body: ["The committee has published the club's Strategic Plan 2026. Read the full plan on the club's news feed."],
+    source: "https://www.aisc.org.nz/news-feed/strategic-plan-2026",
+  },
+  {
+    slug: "prizegiving-2024",
+    title: "Prizegiving and Life Members Awards Evening 2024",
+    date: "2024-08-20",
+    category: "Club news",
+    excerpt: "Celebrating the season's award winners and honouring the club's life members.",
+    body: ["The club celebrated its 2024 prizegiving and life members awards evening. See the full post for photos and winners."],
+    source: "https://www.aisc.org.nz/news-feed/prizegiving-and-life-members-awards-evening-2024",
+    image: "https://images.squarespace-cdn.com/content/v1/5e4cc75eaf3715758ae2e16a/1724146600215-DA2UT1J7YTVUOP3D6KUM/WhatsApp+Image+2024-08-20+at+9.33.42+PM.jpeg?format=1000w",
+  },
+  {
+    slug: "remembering-arvind-kesry",
+    title: "Remembering Arvind Kesry",
+    date: "2024-05-30",
+    category: "Club news",
+    excerpt: "The club remembers life member Arvind Kesry.",
+    body: ["The club remembers life member Arvind Kesry. Read the full tribute on the club's news feed."],
+    source: "https://www.aisc.org.nz/news-feed/remebering-arvind-kesry",
+    image: "https://images.squarespace-cdn.com/content/v1/5e4cc75eaf3715758ae2e16a/1717059184629-3BFAZN5TQ610CLG6646U/20240530_165306.jpg?format=1000w",
+  },
+  {
+    slug: "nz-indian-hockey-championship-2024",
+    title: "New Zealand Indian Hockey Championship",
+    date: "2024-05-30",
+    category: "Hockey",
+    excerpt: "The draw for the 2024 NZISA New Zealand Indian Hockey Championship.",
+    body: ["The 2024 NZISA New Zealand Indian Hockey Championship draw has been released. See the full post for the draw."],
+    source: "https://www.aisc.org.nz/news-feed/new-zealand-indian-hockey-championship",
+    image: "https://images.squarespace-cdn.com/content/v1/5e4cc75eaf3715758ae2e16a/1717026633879-PT575RMHABOP7NKAM24V/2024%2BNZISA%2BNZIHC%2BDraw%2BV1%2B-%2BSocial%2BMedia.jpg?format=1000w",
   },
 ];
+
+export const olderNews = [
+  { title: "Special General Meeting 2026", date: "2026-02-10", url: "https://www.aisc.org.nz/news-feed/special-general-meeting-2026" },
+  { title: "2025 Annual General Meeting Notice", date: "2025-11-20", url: "https://www.aisc.org.nz/news-feed/2025-annual-general-meeting-notice" },
+  { title: "September Newsletter", date: "2025-10-03", url: "https://www.aisc.org.nz/news-feed/september-newsletter" },
+  { title: "August Newsletter", date: "2025-08-31", url: "https://www.aisc.org.nz/news-feed/august-newsletter" },
+  { title: "July Newsletter 2025", date: "2025-07-25", url: "https://www.aisc.org.nz/news-feed/july-newsletter" },
+  { title: "June 2025 Newsletter", date: "2025-06-25", url: "https://www.aisc.org.nz/news-feed/9h2hgnnk90g819iunvv7kn0lz2tfeg" },
+  { title: "May Newsletter 2025", date: "2025-05-28", url: "https://www.aisc.org.nz/news-feed/may-newsletter-2025" },
+  { title: "Newsletter February 2025", date: "2025-02-14", url: "https://www.aisc.org.nz/news-feed/newsletter-february-2025" },
+  { title: "Presidents Report Jan 2025", date: "2025-01-23", url: "https://www.aisc.org.nz/news-feed/presidents-report-jan-2025" },
+  { title: "AISC SGM/AGM Update", date: "2024-12-20", url: "https://www.aisc.org.nz/news-feed/aisc-sgmagm-update" },
+  { title: "AISC Executive 2025", date: "2024-12-10", url: "https://www.aisc.org.nz/news-feed/aisc-executive-2025" },
+  { title: "Annual General Meeting (AGM)", date: "2024-11-09", url: "https://www.aisc.org.nz/news-feed/annual-general-meeting-agm" },
+  { title: "Junior Prizegiving 2024", date: "2024-09-06", url: "https://www.aisc.org.nz/news-feed/junior-prizegiving-2024" },
+];
+
+export type ClubEvent = { title: string; date: string; when: string; venue: string; note?: string; upcoming?: boolean };
+
+// From the club's May 2026 newsletter and the SGM/AGM notice.
+export const events: ClubEvent[] = [
+  { title: "King's Birthday Weekend Tournament, hosted by AISC", date: "2027-06-05", when: "King's Birthday weekend 2027 (dates TBC)", venue: "Auckland (venue TBC)", note: "AISC hosts the NZISA tournament in 2027.", upcoming: true },
+  { title: "Special and Annual General Meeting", date: "2026-11-29", when: "Sun 29 Nov 2026, 2:00 to 5:00 pm", venue: "Michaels Avenue Community Centre, 12 Elwood Place, Ellerslie" },
+  { title: "Prize Giving and 90-Year Celebration", date: "2026-09-12", when: "Sat 12 Sep 2026", venue: "The Mahatma Gandhi Centre" },
+  { title: "Club Photos Day", date: "2026-08-06", when: "Thu 6 Aug 2026", venue: "The Mahatma Gandhi Centre" },
+  { title: "Senior Mid-Season Social", date: "2026-07-04", when: "Sat 4 Jul 2026", venue: "Reign & Poor, Auckland CBD" },
+  { title: "NZ Indian Hockey Championship (NZIHC)", date: "2026-05-30", when: "30 May to 1 Jun 2026", venue: "Palmerston North" },
+];
+
+export const committee = [
+  { role: "President", name: "Raj Pancha" },
+  { role: "Secretary", name: "Vinod Patel" },
+  { role: "Hockey Director", name: "Sanjay Soma" },
+  { role: "Cricket Director", name: "Dinesh Patel" },
+  { role: "Governance Director", name: "Vijay Patel" },
+  { role: "Marketing Director", name: "Nilesh Bhula" },
+  { role: "Finance & Strategy Director", name: "Peter Prema" },
+  { role: "Business Development & Growth Director", name: "Rupesh Patel" },
+];
+
+export const CRICKET_PLAYHQ = "https://www.playhq.com/new-zealand-cricket/org/auckland-indian-sports-club/58cc6ae7";
+export const HOCKEY_SPORTSRUNNER = "https://drawsresults.sportsrunner.net/school/?org=AKH&club=AI&style=club";
 
 export const sponsors = {
   funders: [
@@ -149,6 +224,9 @@ export const sponsors = {
   ],
 };
 
+export const ASSOCIATE_FEE = 25; // real, from the SGM/AGM 2026 notice
+
+// Playing fees are NOT published on the current site: placeholders.
 export const fees = [
   { group: "Senior (Championship, Division 1 and 2)", early: 520, standard: 560 },
   { group: "Masters", early: 380, standard: 420 },

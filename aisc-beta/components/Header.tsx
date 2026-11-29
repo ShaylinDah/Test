@@ -8,9 +8,11 @@ import { PLAYHQ_URL } from "@/lib/data";
 const nav = [
   { href: "/join/", label: "Join" },
   { href: "/hockey/", label: "Hockey" },
-  { href: "/draw/", label: "Draw & results" },
+  { href: "/draw/", label: "Draw" },
   { href: "/cricket-netball/", label: "Cricket & netball" },
   { href: "/news/", label: "News" },
+  { href: "/events/", label: "Events" },
+  { href: "/gallery/", label: "Gallery" },
   { href: "/sponsors/", label: "Sponsors" },
   { href: "/club/", label: "Our club" },
   { href: "/contact/", label: "Contact" },
@@ -20,17 +22,17 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   return (
-    <header className="sticky top-0 z-40 bg-navy-900 text-white shadow-lg shadow-navy-950/20">
+    <header className="sticky top-0 z-40 bg-club-900 text-white shadow-lg shadow-club-950/20">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" aria-label="AISC home" onClick={() => setOpen(false)}>
           <Logo />
         </Link>
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
+        <nav className="hidden xl:flex items-center gap-0.5" aria-label="Main">
           {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className={`rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/10 ${path?.startsWith(n.href) ? "text-gold-400" : "text-white/90"}`}
+              className={`rounded-md px-2.5 py-2 text-sm font-medium transition hover:bg-white/10 ${path?.startsWith(n.href) ? "text-accent-400" : "text-white/90"}`}
             >
               {n.label}
             </Link>
@@ -46,12 +48,12 @@ export default function Header() {
             <span className="h-2 w-2 rounded-full bg-turf-500" aria-hidden="true" />
             My PlayHQ
           </a>
-          <Link href="/join/" className="rounded-full bg-gold-500 px-4 py-2 text-sm font-bold text-navy-950 hover:bg-gold-400">
+          <Link href="/join/" className="rounded-full bg-accent-500 px-4 py-2 text-sm font-bold text-white hover:bg-accent-600">
             Join AISC
           </Link>
           <button
             type="button"
-            className="lg:hidden ml-1 rounded-md p-2 hover:bg-white/10"
+            className="xl:hidden ml-1 rounded-md p-2 hover:bg-white/10"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label="Menu"
@@ -64,13 +66,13 @@ export default function Header() {
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" className="lg:hidden border-t border-white/10 px-4 pb-4" aria-label="Mobile">
+        <nav id="mobile-nav" className="xl:hidden border-t border-white/10 px-4 pb-4" aria-label="Mobile">
           {nav.map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="block rounded-md px-2 py-3 text-base font-medium hover:bg-white/10">
               {n.label}
             </Link>
           ))}
-          <a href={PLAYHQ_URL} target="_blank" rel="noopener noreferrer" className="mt-2 block rounded-md px-2 py-3 font-semibold text-gold-400">
+          <a href={PLAYHQ_URL} target="_blank" rel="noopener noreferrer" className="mt-2 block rounded-md px-2 py-3 font-semibold text-accent-400">
             My PlayHQ (sign in) ↗
           </a>
         </nav>

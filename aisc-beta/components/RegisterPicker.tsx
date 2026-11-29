@@ -16,7 +16,7 @@ function Option({ active, onClick, children }: { active: boolean; onClick: () =>
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${active ? "border-navy-900 bg-navy-900 text-white" : "border-navy-900/20 bg-white hover:border-navy-900"}`}
+      className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${active ? "border-club-900 bg-club-900 text-white" : "border-club-900/20 bg-white hover:border-club-900"}`}
     >
       {children}
     </button>
@@ -32,10 +32,10 @@ export default function RegisterPicker() {
     : "";
 
   return (
-    <div className="rounded-3xl border border-navy-900/10 bg-white p-6 shadow-xl shadow-navy-900/5 sm:p-8">
+    <div className="rounded-3xl border border-club-900/10 bg-white p-6 shadow-xl shadow-club-900/5 sm:p-8">
       <ol className="space-y-7">
         <li>
-          <p className="text-sm font-bold uppercase tracking-wider text-navy-700">1. What do you want to play?</p>
+          <p className="text-sm font-bold uppercase tracking-wider text-club-700">1. What do you want to play?</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {(["hockey", "cricket", "netball"] as const).map((k) => (
               <Option key={k} active={c.code === k} onClick={() => setC({ code: k })}>
@@ -46,7 +46,7 @@ export default function RegisterPicker() {
         </li>
         {c.code && (
           <li>
-            <p className="text-sm font-bold uppercase tracking-wider text-navy-700">2. Which age group?</p>
+            <p className="text-sm font-bold uppercase tracking-wider text-club-700">2. Which age group?</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {ages[c.code].map((a) => (
                 <Option key={a} active={c.age === a} onClick={() => setC({ code: c.code, age: a })}>{a}</Option>
@@ -56,7 +56,7 @@ export default function RegisterPicker() {
         )}
         {needsGender && (
           <li>
-            <p className="text-sm font-bold uppercase tracking-wider text-navy-700">3. Which competition?</p>
+            <p className="text-sm font-bold uppercase tracking-wider text-club-700">3. Which competition?</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {["Women's", "Men's"].map((g) => (
                 <Option key={g} active={c.gender === g} onClick={() => setC({ ...c, gender: g })}>{g}</Option>
@@ -66,15 +66,15 @@ export default function RegisterPicker() {
         )}
       </ol>
 
-      <div className={`mt-8 rounded-2xl p-6 transition ${done ? "bg-navy-900 text-white" : "bg-paper text-navy-900/50"}`} aria-live="polite">
+      <div className={`mt-8 rounded-2xl p-6 transition ${done ? "bg-club-900 text-white" : "bg-paper text-club-900/50"}`} aria-live="polite">
         {done ? (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-gold-400">Your registration form</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-accent-400">Your registration form</p>
               <p className="mt-1 text-xl font-bold">{formName}</p>
               <p className="mt-1 text-sm text-white/70">You&apos;ll sign in or create a PlayHQ account to finish and pay.</p>
             </div>
-            <a href={PLAYHQ_URL} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center rounded-full bg-gold-500 px-6 py-3 font-bold text-navy-950 hover:bg-gold-400">
+            <a href={PLAYHQ_URL} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center rounded-full bg-accent-500 px-6 py-3 font-bold text-white hover:bg-accent-600">
               Register on PlayHQ ↗
             </a>
           </div>
