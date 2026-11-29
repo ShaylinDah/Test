@@ -1,0 +1,80 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import Logo from "./Logo";
+import { PLAYHQ_URL } from "@/lib/data";
+
+const nav = [
+  { href: "/join/", label: "Join" },
+  { href: "/hockey/", label: "Hockey" },
+  { href: "/draw/", label: "Draw & results" },
+  { href: "/cricket-netball/", label: "Cricket & netball" },
+  { href: "/news/", label: "News" },
+  { href: "/sponsors/", label: "Sponsors" },
+  { href: "/club/", label: "Our club" },
+  { href: "/contact/", label: "Contact" },
+];
+
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  const path = usePathname();
+  return (
+    <header className="sticky top-0 z-40 bg-navy-900 text-white shadow-lg shadow-navy-950/20">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <Link href="/" aria-label="AISC home" onClick={() => setOpen(false)}>
+          <Logo />
+        </Link>
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
+          {nav.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              className={`rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/10 ${path?.startsWith(n.href) ? "text-gold-400" : "text-white/90"}`}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
+          <a
+            href={PLAYHQ_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10"
+          >
+            <span className="h-2 w-2 rounded-full bg-turf-500" aria-hidden="true" />
+            My PlayHQ
+          </a>
+          <Link href="/join/" className="rounded-full bg-gold-500 px-4 py-2 text-sm font-bold text-navy-950 hover:bg-gold-400">
+            Join AISC
+          </Link>
+          <button
+            type="button"
+            className="lg:hidden ml-1 rounded-md p-2 hover:bg-white/10"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label="Menu"
+            onClick={() => setOpen(!open)}
+          >
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+          </button>
+        </div>
+      </div>
+      {open && (
+        <nav id="mobile-nav" className="lg:hidden border-t border-white/10 px-4 pb-4" aria-label="Mobile">
+          {nav.map((n) => (
+            <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="block rounded-md px-2 py-3 text-base font-medium hover:bg-white/10">
+              {n.label}
+            </Link>
+          ))}
+          <a href={PLAYHQ_URL} target="_blank" rel="noopener noreferrer" className="mt-2 block rounded-md px-2 py-3 font-semibold text-gold-400">
+            My PlayHQ (sign in) ↗
+          </a>
+        </nav>
+      )}
+    </header>
+  );
+}
