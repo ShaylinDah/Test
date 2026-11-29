@@ -29,7 +29,7 @@ export default function Club() {
         <Photo src={photos.historyHeader} alt="" className="absolute inset-0 h-full w-full" />
         <div className="absolute inset-0 bg-gradient-to-r from-club-950/95 via-club-900/85 to-club-900/40" aria-hidden="true" />
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-400">Since 1936</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/70">Since 1936</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl [font-family:var(--font-archivo)]">Our story</h1>
           <p className="mt-5 max-w-2xl text-lg text-white/85">
             More than 300 playing members, aged five to 60-plus, from many cultures. Our roots are in Auckland&apos;s Indian community, and our honours include national representatives and Auckland titles. We&apos;re a not-for-profit club built on fair play, fun and volunteers.

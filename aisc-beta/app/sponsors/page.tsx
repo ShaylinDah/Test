@@ -35,7 +35,7 @@ export default function Sponsors() {
             {tiers.map((t) => (
               <div key={t.name} className={`flex flex-col rounded-3xl p-7 ${t.featured ? "bg-club-900 text-white shadow-xl" : "border border-club-900/10 bg-paper"}`}>
                 <h3 className="text-xl font-extrabold [font-family:var(--font-archivo)]">{t.name}</h3>
-                <p className={`mt-1 font-semibold ${t.featured ? "text-accent-400" : "text-accent-600"}`}>{t.price}</p>
+                <p className={`mt-1 font-semibold ${t.featured ? "text-white" : "text-accent-600"}`}>{t.price}</p>
                 <ul className="mt-5 space-y-2 text-sm">
                   {t.perks.map((p) => <li key={p} className="flex gap-2"><span aria-hidden="true">✓</span>{p}</li>)}
                 </ul>

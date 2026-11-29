@@ -70,7 +70,7 @@ export default function RegisterPicker() {
         {done ? (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-accent-400">Your registration form</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-white/70">Your registration form</p>
               <p className="mt-1 text-xl font-bold">{formName}</p>
               <p className="mt-1 text-sm text-white/70">You&apos;ll sign in or create a PlayHQ account to finish and pay.</p>
             </div>

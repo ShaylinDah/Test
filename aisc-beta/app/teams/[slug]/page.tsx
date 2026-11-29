@@ -44,12 +44,12 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
           {next && (
             <div className="rounded-2xl bg-club-900 p-6 text-white">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-accent-400">Next game</h2>
+                <h2 className="text-sm font-bold uppercase tracking-wider text-white/70">Next game</h2>
                 <span className="text-[11px] uppercase text-white/60">Sample</span>
               </div>
               <p className="mt-3 text-2xl font-extrabold [font-family:var(--font-archivo)]">{next.home ? "vs" : "at"} {next.opponent}</p>
               <p className="mt-1 text-white/80">{fmtDate(next.date, { weekday: "long", day: "numeric", month: "long" })}, {next.time}</p>
-              <a className="mt-3 inline-block text-sm font-semibold text-accent-400 hover:underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(next.venue + ", Auckland")}`}>{next.venue} · Map ↗</a>
+              <a className="mt-3 inline-block text-sm font-semibold text-white hover:underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(next.venue + ", Auckland")}`}>{next.venue} · Map ↗</a>
             </div>
           )}
           {last && (

@@ -5,17 +5,18 @@ import { useState } from "react";
 import Logo from "./Logo";
 import { PLAYHQ_URL } from "@/lib/data";
 
+// Desktop shows the main items; the mobile menu shows everything.
 const nav = [
-  { href: "/join/", label: "Join" },
-  { href: "/hockey/", label: "Hockey" },
-  { href: "/draw/", label: "Draw" },
-  { href: "/cricket-netball/", label: "Cricket & netball" },
-  { href: "/news/", label: "News" },
-  { href: "/events/", label: "Events" },
-  { href: "/gallery/", label: "Gallery" },
-  { href: "/sponsors/", label: "Sponsors" },
-  { href: "/club/", label: "Our club" },
-  { href: "/contact/", label: "Contact" },
+  { href: "/hockey/", label: "Hockey", main: true },
+  { href: "/cricket-netball/", label: "Cricket & netball", main: true },
+  { href: "/draw/", label: "Draw", main: true },
+  { href: "/news/", label: "News", main: true },
+  { href: "/events/", label: "Events", main: true },
+  { href: "/club/", label: "Our club", main: true },
+  { href: "/contact/", label: "Contact", main: true },
+  { href: "/join/", label: "Join AISC", main: false },
+  { href: "/gallery/", label: "Gallery", main: false },
+  { href: "/sponsors/", label: "Sponsors", main: false },
 ];
 
 export default function Header() {
@@ -28,11 +29,11 @@ export default function Header() {
           <Logo />
         </Link>
         <nav className="hidden xl:flex items-center gap-0.5" aria-label="Main">
-          {nav.map((n) => (
+          {nav.filter((n) => n.main).map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className={`rounded-md px-2.5 py-2 text-sm font-medium transition hover:bg-white/10 ${path?.startsWith(n.href) ? "text-accent-400" : "text-white/90"}`}
+              className={`whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition hover:bg-white/10 ${path?.startsWith(n.href) ? "bg-white/10 text-white" : "text-white/85"}`}
             >
               {n.label}
             </Link>
@@ -43,12 +44,12 @@ export default function Header() {
             href={PLAYHQ_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10"
+            className="hidden sm:inline-flex whitespace-nowrap items-center gap-2 rounded-full border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10"
           >
             <span className="h-2 w-2 rounded-full bg-turf-500" aria-hidden="true" />
             My PlayHQ
           </a>
-          <Link href="/join/" className="rounded-full bg-accent-500 px-4 py-2 text-sm font-bold text-white hover:bg-accent-600">
+          <Link href="/join/" className="whitespace-nowrap rounded-full bg-accent-500 px-4 py-2 text-sm font-bold text-white hover:bg-accent-600">
             Join AISC
           </Link>
           <button
@@ -72,7 +73,7 @@ export default function Header() {
               {n.label}
             </Link>
           ))}
-          <a href={PLAYHQ_URL} target="_blank" rel="noopener noreferrer" className="mt-2 block rounded-md px-2 py-3 font-semibold text-accent-400">
+          <a href={PLAYHQ_URL} target="_blank" rel="noopener noreferrer" className="mt-2 block rounded-md px-2 py-3 font-semibold text-white">
             My PlayHQ (sign in) ↗
           </a>
         </nav>

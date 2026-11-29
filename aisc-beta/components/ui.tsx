@@ -6,7 +6,7 @@ export function PageHero({ eyebrow, title, intro, children }: { eyebrow?: string
     <section className="relative overflow-hidden bg-club-900 text-white">
       <div className="absolute inset-0 turf-lines" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-        {eyebrow && <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-400">{eyebrow}</p>}
+        {eyebrow && <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/70">{eyebrow}</p>}
         <h1 className="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl [font-family:var(--font-archivo)]">{title}</h1>
         {intro && <p className="mt-5 max-w-2xl text-lg text-white/80">{intro}</p>}
         {children}
@@ -28,7 +28,7 @@ export function SectionTitle({ eyebrow, title, action }: { eyebrow?: string; tit
 }
 
 export function SampleTag() {
-  return <span className="rounded-full bg-accent-400/25 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent-600">Sample data</span>;
+  return <span className="rounded-full bg-club-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-club-700">Sample data</span>;
 }
 
 export function FixtureCard({ f }: { f: Fixture }) {
@@ -92,7 +92,7 @@ export function LadderTable({ rows }: { rows: LadderRow[] }) {
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={r.team} className={`border-t border-club-900/5 ${r.us ? "bg-accent-400/20 font-semibold" : ""}`}>
+            <tr key={r.team} className={`border-t border-club-900/5 ${r.us ? "bg-club-100 font-semibold" : ""}`}>
               <td className="px-4 py-3 tabular-nums">{i + 1}</td>
               <td className="px-4 py-3">{r.team}</td>
               <td className="px-3 py-3 text-right tabular-nums">{r.p}</td>

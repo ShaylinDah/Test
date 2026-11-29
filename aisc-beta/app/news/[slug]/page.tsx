@@ -21,8 +21,8 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
     <article>
       <header className="bg-club-900 text-white">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-          <Link href="/news/" className="text-sm font-semibold text-accent-400 hover:underline">← All news</Link>
-          <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-accent-400">{p.category} · {fmtDate(p.date, { day: "numeric", month: "long", year: "numeric" })}</p>
+          <Link href="/news/" className="text-sm font-semibold text-white hover:underline">← All news</Link>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-white/70">{p.category} · {fmtDate(p.date, { day: "numeric", month: "long", year: "numeric" })}</p>
           <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl [font-family:var(--font-archivo)]">{p.title}</h1>
           <p className="mt-4 text-lg text-white/80">{p.excerpt}</p>
         </div>

@@ -17,8 +17,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-NZ" className={`${inter.variable} ${archivo.variable}`}>
       <body className="min-h-screen font-sans antialiased [font-family:var(--font-inter),ui-sans-serif,system-ui]">
-        <div className="bg-accent-500 text-white text-center text-xs sm:text-sm font-medium px-4 py-2">
-          Beta preview for the AISC committee. Fixtures, results and fees shown are sample data.
+        <div className="bg-club-950 text-white/70 text-center text-xs font-medium px-4 py-1.5">
+          Preview for the AISC committee. Fixtures and fees are sample data.
         </div>
         <Header />
         <main>{children}</main>
