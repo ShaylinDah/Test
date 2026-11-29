@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { teams, teamBySlug, thisWeekend, results, ladderFor, PLAYHQ_URL, fmtDate } from "@/lib/data";
+import { teams, teamBySlug, thisWeekend, results, ladderFor, playhqFor, fmtDate } from "@/lib/data";
 import { mensAction, netballPhoto } from "@/lib/media";
 import Photo from "@/components/Photo";
 import { PageHero, LadderTable, SectionTitle, SampleTag, btnPrimary, btnGhost } from "@/components/ui";
@@ -27,7 +27,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
       <PageHero eyebrow={t.grade} title={t.name} intro={t.blurb}>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/join/" className={btnPrimary}>Register for this team</Link>
-          <a href={PLAYHQ_URL} target="_blank" rel="noopener noreferrer" className={btnGhost}>View on PlayHQ ↗</a>
+          {playhqFor(t.code) && <a href={playhqFor(t.code)!} target="_blank" rel="noopener noreferrer" className={btnGhost}>View on PlayHQ ↗</a>}
         </div>
       </PageHero>
 

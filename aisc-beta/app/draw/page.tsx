@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { thisWeekend, results, fmtDate, CRICKET_PLAYHQ, HOCKEY_SPORTSRUNNER } from "@/lib/data";
+import { thisWeekend, results, fmtDate, CRICKET_PLAYHQ, HOCKEY_PLAYHQ } from "@/lib/data";
 import { PageHero, FixtureCard, ResultRow, SectionTitle, SampleTag } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Draw and results" };
@@ -11,9 +11,9 @@ export default function Draw() {
       <PageHero eyebrow="Round 2 · sample" title="Every AISC game, one page" intro="Times, turfs and opponents for all our teams this weekend, pulled from PlayHQ. Tap a turf for directions, or a team for its ladder." />
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="mb-12 grid gap-3 sm:grid-cols-2">
-          <a href={HOCKEY_SPORTSRUNNER} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-club-900/10 bg-white p-5 hover:border-club-900">
+          <a href={HOCKEY_PLAYHQ} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-club-900/10 bg-white p-5 hover:border-club-900">
             <p className="text-xs font-semibold uppercase tracking-wider text-accent-600">Today</p>
-            <p className="mt-1 font-bold">AISC hockey draw on SportsRunner ↗</p>
+            <p className="mt-1 font-bold">AISC hockey on PlayHQ ↗</p>
           </a>
           <a href={CRICKET_PLAYHQ} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-club-900/10 bg-white p-5 hover:border-club-900">
             <p className="text-xs font-semibold uppercase tracking-wider text-accent-600">Today</p>

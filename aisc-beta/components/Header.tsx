@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Logo from "./Logo";
-import { PLAYHQ_URL } from "@/lib/data";
+import { HOCKEY_PLAYHQ, CRICKET_PLAYHQ } from "@/lib/data";
 
 // Desktop shows the main items; the mobile menu shows everything.
 const nav = [
@@ -41,7 +41,7 @@ export default function Header() {
         </nav>
         <div className="flex items-center gap-2">
           <a
-            href={PLAYHQ_URL}
+            href={HOCKEY_PLAYHQ}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden sm:inline-flex whitespace-nowrap items-center gap-2 rounded-full border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10"
@@ -73,8 +73,11 @@ export default function Header() {
               {n.label}
             </Link>
           ))}
-          <a href={PLAYHQ_URL} target="_blank" rel="noopener noreferrer" className="mt-2 block rounded-md px-2 py-3 font-semibold text-white">
-            My PlayHQ (sign in) ↗
+          <a href={HOCKEY_PLAYHQ} target="_blank" rel="noopener noreferrer" className="mt-2 block rounded-md px-2 py-3 font-semibold text-white">
+            Hockey on PlayHQ ↗
+          </a>
+          <a href={CRICKET_PLAYHQ} target="_blank" rel="noopener noreferrer" className="block rounded-md px-2 py-3 font-semibold text-white">
+            Cricket on PlayHQ ↗
           </a>
         </nav>
       )}

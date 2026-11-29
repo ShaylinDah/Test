@@ -244,7 +244,15 @@ export const keyDates = [
   { date: "17 Apr 2027", label: "Senior competition round 1" },
 ];
 
-export const PLAYHQ_URL = "https://www.playhq.com/";
+export const HOCKEY_PLAYHQ = "https://www.playhq.com/hockey-new-zealand/org/auckland-indian-sports-club/2a844264";
+export const PLAYHQ_URL = HOCKEY_PLAYHQ;
+
+/** The club's PlayHQ page for a code. Netball isn't on PlayHQ, so it returns null. */
+export function playhqFor(code: Code | string | undefined): string | null {
+  if (code === "cricket") return CRICKET_PLAYHQ;
+  if (code === "netball") return null;
+  return HOCKEY_PLAYHQ;
+}
 
 export function teamBySlug(slug: string) {
   return teams.find((t) => t.slug === slug);

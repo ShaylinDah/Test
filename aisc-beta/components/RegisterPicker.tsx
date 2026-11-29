@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { PLAYHQ_URL } from "@/lib/data";
+import { playhqFor } from "@/lib/data";
 
 type Choice = { code?: string; age?: string; gender?: string };
 
@@ -72,10 +72,10 @@ export default function RegisterPicker() {
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-white/70">Your registration form</p>
               <p className="mt-1 text-xl font-bold">{formName}</p>
-              <p className="mt-1 text-sm text-white/70">You&apos;ll sign in or create a PlayHQ account to finish and pay.</p>
+              <p className="mt-1 text-sm text-white/70">{playhqFor(c.code) ? "You'll sign in or create a PlayHQ account to finish and pay." : "Netball sign-ups go through the club. Send us a message and we'll be in touch."}</p>
             </div>
-            <a href={PLAYHQ_URL} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center rounded-full bg-accent-500 px-6 py-3 font-bold text-white hover:bg-accent-600">
-              Register on PlayHQ ↗
+            <a href={playhqFor(c.code) ?? "/contact/"} target={playhqFor(c.code) ? "_blank" : undefined} rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center rounded-full bg-accent-500 px-6 py-3 font-bold text-white hover:bg-accent-600">
+              {playhqFor(c.code) ? "Register on PlayHQ ↗" : "Contact us to join"}
             </a>
           </div>
         ) : (
