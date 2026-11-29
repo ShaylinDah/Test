@@ -8,6 +8,7 @@
     "start": "npx serve out"
   },
   "dependencies": {
+    "hls.js": "^1.6.19",
     "next": "^16.4.6",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

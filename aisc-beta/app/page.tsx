@@ -2,6 +2,7 @@ import Link from "next/link";
 import { thisWeekend, results, posts, fmtDate } from "@/lib/data";
 import { photos, sponsorLogos, gallery, YOUTUBE_CHANNEL } from "@/lib/media";
 import Photo from "@/components/Photo";
+import HeroVideo from "@/components/HeroVideo";
 import { FixtureCard, ResultRow, SectionTitle, SampleTag, btnPrimary, btnGhost } from "@/components/ui";
 
 const linkCls = "text-sm font-semibold text-club-700 hover:underline";
@@ -12,8 +13,8 @@ export default function Home() {
     <>
       {/* Hero: one message, two actions */}
       <section className="relative overflow-hidden bg-club-900 text-white">
-        <Photo src={photos.mens} alt="" className="absolute inset-0 h-full w-full" />
-        <div className="absolute inset-0 bg-gradient-to-r from-club-950/95 via-club-900/85 to-club-900/40" aria-hidden="true" />
+        <HeroVideo poster={photos.mens} />
+        <div className="absolute inset-0 bg-gradient-to-r from-club-950/90 via-club-900/70 to-club-900/30" aria-hidden="true" />
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/70">Auckland Indian Sports Club · Est. 1936</p>
           <h1 className="mt-4 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl [font-family:var(--font-archivo)]">
