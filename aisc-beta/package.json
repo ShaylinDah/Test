@@ -5,9 +5,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npx serve out"
+    "start": "npx serve out",
+    "import-members": "node scripts/import-members.mjs"
   },
   "dependencies": {
+    "exceljs": "^4.4.0",
     "hls.js": "^1.6.19",
     "next": "^16.4.6",
     "react": "^19.2.0",

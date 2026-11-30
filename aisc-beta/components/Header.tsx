@@ -49,6 +49,9 @@ export default function Header() {
             <span className="h-2 w-2 rounded-full bg-turf-500" aria-hidden="true" />
             My PlayHQ
           </a>
+          <Link href="/crm/" className="hidden sm:inline-flex whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-white/90 hover:bg-white/10">
+            Member login
+          </Link>
           <Link href="/join/" className="whitespace-nowrap rounded-full bg-accent-500 px-4 py-2 text-sm font-bold text-white hover:bg-accent-600">
             Join AISC
           </Link>
@@ -73,7 +76,10 @@ export default function Header() {
               {n.label}
             </Link>
           ))}
-          <a href={HOCKEY_PLAYHQ} target="_blank" rel="noopener noreferrer" className="mt-2 block rounded-md px-2 py-3 font-semibold text-white">
+          <Link href="/crm/" onClick={() => setOpen(false)} className="mt-2 block rounded-md px-2 py-3 font-semibold text-white">
+            Member login
+          </Link>
+          <a href={HOCKEY_PLAYHQ} target="_blank" rel="noopener noreferrer" className="block rounded-md px-2 py-3 font-semibold text-white">
             Hockey on PlayHQ ↗
           </a>
           <a href={CRICKET_PLAYHQ} target="_blank" rel="noopener noreferrer" className="block rounded-md px-2 py-3 font-semibold text-white">
