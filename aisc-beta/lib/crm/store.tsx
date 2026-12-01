@@ -7,6 +7,8 @@ import type { Account, Issue, Member, Message, Session } from "./types";
 
 const KEY = "aisc-crm-preview-v1";
 const USER_KEY = "aisc-crm-preview-user";
+// Changes whenever the member sheet is re-imported or the sample members change.
+const DATA_VERSION = `${sheet.importedAt}|${sheet.accounts.length}|${sampleMembers.length}`;
 
 type Data = { members: Member[]; sessions: Session[]; issues: Issue[]; outbox: Message[]; accounts: Account[]; extraTags: string[] };
 
@@ -65,15 +67,18 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(KEY);
-      if (saved) setData(JSON.parse(saved));
+      // Saved changes are only kept while they belong to the same build of the member data.
+      // A new sheet import or new sample data starts the demo fresh.
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
+      if (saved?.version === DATA_VERSION && saved.data) setData(saved.data);
+      else localStorage.removeItem(KEY);
       setUserId(localStorage.getItem(USER_KEY));
     } catch {}
     setReady(true);
   }, []);
   useEffect(() => {
     if (!ready) return;
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {}
+    try { localStorage.setItem(KEY, JSON.stringify({ version: DATA_VERSION, data })); } catch {}
   }, [data, ready]);
 
   const user = useMemo(() => data.members.find((m) => m.id === userId) ?? null, [data.members, userId]);
