@@ -16,11 +16,13 @@ export type Team = {
 };
 
 export const teams: Team[] = [
-  { slug: "premier-men", name: "Premier Men", code: "hockey", group: "Senior men", grade: "Auckland Premier Men", training: "Tue, 6:00 pm, Avondale College", coachEmail: "hockey@aisc.org.nz", blurb: "Our top men's side. Fast, structured hockey and a pathway for youth players stepping up." },
-  { slug: "premier-reserve", name: "Premier Reserve Men", code: "hockey", group: "Senior men", grade: "Auckland Premier Reserve Men", training: "Tue, 6:00 pm, Avondale College", coachEmail: "hockey@aisc.org.nz", blurb: "Competitive Saturday hockey with a strong club culture. New players welcome." },
-  { slug: "men-masters", name: "Men's Masters", code: "hockey", group: "Masters", grade: "Masters Men O35", training: "Wed, 7:00 to 8:30 pm", coachEmail: "hockey@aisc.org.nz", blurb: "For players over 35 who still love the game, and the post-match catch-up." },
-  { slug: "women-division-1", name: "Women's Division 1", code: "hockey", group: "Senior women", grade: "Saturday Division 1 Women", training: "Tue, 7:00 to 8:30 pm", coachEmail: "hockey@aisc.org.nz", blurb: "A growing women's programme with coaching for every level of experience." },
-  { slug: "women-division-2", name: "Women's Division 2", code: "hockey", group: "Senior women", grade: "Saturday Division 2 Women", training: "Tue, 7:00 to 8:30 pm", coachEmail: "hockey@aisc.org.nz", blurb: "Social, friendly and competitive. A great first team for returning players." },
+  { slug: "premier-intercity-men", name: "Premier Intercity Men", code: "hockey", group: "Senior men", grade: "Auckland Premier Intercity Men", training: "Tue, 6:00 pm, Avondale College", coachEmail: "hockey@aisc.org.nz", blurb: "Our top men's side. Fast, structured hockey and a pathway for younger players stepping up." },
+  { slug: "premier-intercity-reserve-men", name: "Premier Intercity Reserve Men", code: "hockey", group: "Senior men", grade: "Auckland Premier Intercity Reserve Men", training: "Tue, 6:00 pm, Avondale College", coachEmail: "hockey@aisc.org.nz", blurb: "Competitive Saturday hockey with a strong club culture. New players welcome." },
+  { slug: "division-1-men", name: "Division 1 Men", code: "hockey", group: "Senior men", grade: "Auckland Division 1 Men", training: "Tue, 7:00 pm, Avondale College", coachEmail: "hockey@aisc.org.nz", blurb: "Solid, competitive hockey for players building towards the Intercity grades." },
+  { slug: "division-3-men-a", name: "Division 3 Men A", code: "hockey", group: "Senior men", grade: "Auckland Division 3 Men", training: "Tue, 7:00 pm, Avondale College", coachEmail: "hockey@aisc.org.nz", blurb: "Friendly, competitive Saturday hockey. A great place to start or come back to the game." },
+  { slug: "division-3-men-b", name: "Division 3 Men B", code: "hockey", group: "Senior men", grade: "Auckland Division 3 Men", training: "Tue, 7:00 pm, Avondale College", coachEmail: "hockey@aisc.org.nz", blurb: "Our second Division 3 side, with plenty of game time for every player." },
+  { slug: "premier-intercity-reserve-women", name: "Premier Intercity Reserve Women", code: "hockey", group: "Senior women", grade: "Auckland Premier Intercity Reserve Women", training: "Check with the team", coachEmail: "hockey@aisc.org.nz", blurb: "A joint team with Western Hockey Club. AISC players join Western's side in this grade." },
+  { slug: "division-1-women", name: "Division 1 Women", code: "hockey", group: "Senior women", grade: "Auckland Division 1 Women", training: "Check with the team", coachEmail: "hockey@aisc.org.nz", blurb: "A joint team with Western Hockey Club. Get in touch if you'd like to play." },
   { slug: "youth-u18", name: "Youth U18", code: "hockey", group: "Youth", grade: "Youth U18 Mixed", training: "Thu, 6:00 to 7:30 pm", coachEmail: "hockey@aisc.org.nz", blurb: "Building the next generation of AISC seniors, with skills and game sense." },
   { slug: "juniors-year-5-8", name: "Juniors Year 5 to 8", code: "hockey", group: "Juniors", grade: "Junior Kiwi Sticks", training: "Sat mornings", coachEmail: "juniorhockey@aisc.org.nz", blurb: "Small-sided games, big smiles. Sticks and shin pads available to borrow." },
   { slug: "juniors-year-1-4", name: "Juniors Year 1 to 4", code: "hockey", group: "Juniors", grade: "Fun Sticks", training: "Sat mornings", coachEmail: "juniorhockey@aisc.org.nz", blurb: "First steps in hockey: fun drills and games for our youngest players." },
@@ -41,23 +43,23 @@ export type Fixture = {
 export const thisWeekend: Fixture[] = [
   { team: "juniors-year-1-4", opponent: "Harbour City", date: "2027-04-17", time: "9:00 am", venue: "Turf 2, Avondale College", home: true },
   { team: "juniors-year-5-8", opponent: "Eastern Stars", date: "2027-04-17", time: "10:00 am", venue: "Turf 2, Avondale College", home: true },
-  { team: "women-division-2", opponent: "Westgate", date: "2027-04-17", time: "12:30 pm", venue: "Turf 1, Auckland Grammar", home: false },
-  { team: "women-division-1", opponent: "Central United", date: "2027-04-17", time: "2:00 pm", venue: "Turf 1, Avondale College", home: true },
-  { team: "premier-reserve", opponent: "North Shore Hawks", date: "2027-04-17", time: "3:30 pm", venue: "Turf 1, Avondale College", home: true },
-  { team: "premier-men", opponent: "Southern Districts", date: "2027-04-17", time: "5:00 pm", venue: "Turf 1, Avondale College", home: true },
+  { team: "premier-intercity-reserve-women", opponent: "Westgate", date: "2027-04-17", time: "12:30 pm", venue: "Turf 1, Auckland Grammar", home: false },
+  { team: "division-1-women", opponent: "Central United", date: "2027-04-17", time: "2:00 pm", venue: "Turf 1, Avondale College", home: true },
+  { team: "premier-intercity-reserve-men", opponent: "North Shore Hawks", date: "2027-04-17", time: "3:30 pm", venue: "Turf 1, Avondale College", home: true },
+  { team: "premier-intercity-men", opponent: "Southern Districts", date: "2027-04-17", time: "5:00 pm", venue: "Turf 1, Avondale College", home: true },
   { team: "youth-u18", opponent: "Harbour City", date: "2027-04-18", time: "11:00 am", venue: "Turf 2, Auckland Grammar", home: false },
-  { team: "men-masters", opponent: "Eastern Stars", date: "2027-04-18", time: "1:00 pm", venue: "Turf 1, Avondale College", home: true },
+  { team: "division-3-men-a", opponent: "Eastern Stars", date: "2027-04-18", time: "1:00 pm", venue: "Turf 1, Avondale College", home: true },
 ];
 
 export type Result = { team: string; opponent: string; date: string; us: number; them: number };
 
 export const results: Result[] = [
-  { team: "premier-men", opponent: "Harbour City", date: "2027-04-10", us: 3, them: 1 },
-  { team: "premier-reserve", opponent: "Westgate", date: "2027-04-10", us: 2, them: 2 },
-  { team: "women-division-1", opponent: "Eastern Stars", date: "2027-04-10", us: 4, them: 0 },
-  { team: "women-division-2", opponent: "North Shore Hawks", date: "2027-04-10", us: 1, them: 3 },
+  { team: "premier-intercity-men", opponent: "Harbour City", date: "2027-04-10", us: 3, them: 1 },
+  { team: "premier-intercity-reserve-men", opponent: "Westgate", date: "2027-04-10", us: 2, them: 2 },
+  { team: "division-1-women", opponent: "Eastern Stars", date: "2027-04-10", us: 4, them: 0 },
+  { team: "premier-intercity-reserve-women", opponent: "North Shore Hawks", date: "2027-04-10", us: 1, them: 3 },
   { team: "youth-u18", opponent: "Central United", date: "2027-04-11", us: 5, them: 2 },
-  { team: "men-masters", opponent: "Southern Districts", date: "2027-04-11", us: 2, them: 1 },
+  { team: "division-3-men-a", opponent: "Southern Districts", date: "2027-04-11", us: 2, them: 1 },
 ];
 
 export type LadderRow = { team: string; p: number; w: number; d: number; l: number; gd: number; pts: number; us?: boolean };
@@ -228,8 +230,8 @@ export const ASSOCIATE_FEE = 25; // real, from the SGM/AGM 2026 notice
 
 // Playing fees are NOT published on the current site: placeholders.
 export const fees = [
-  { group: "Senior (Championship, Division 1 and 2)", early: 520, standard: 560 },
-  { group: "Masters", early: 380, standard: 420 },
+  { group: "Senior men (Premier Intercity to Division 3)", early: 520, standard: 560 },
+  { group: "Senior women (joint teams with Western)", early: 520, standard: 560 },
   { group: "Youth U18", early: 290, standard: 320 },
   { group: "Juniors Year 5 to 8", early: 220, standard: 240 },
   { group: "Juniors Year 1 to 4", early: 180, standard: 200 },

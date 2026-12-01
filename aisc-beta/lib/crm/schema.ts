@@ -4,7 +4,7 @@
 export const ROLES = ["Admin", "Coach", "Manager", "Player", "Parent", "Non-player (volunteer)", "Life Member", "Associate/Affiliate Member"] as const;
 export type Role = (typeof ROLES)[number];
 
-export const TEAMS = ["Premier Men", "Premier Reserve Men", "Men's Masters", "Women's Division 1", "Women's Division 2", "Youth U18", "Juniors Year 5 to 8", "Juniors Year 1 to 4"] as const;
+export const TEAMS = ["Premier Intercity Men", "Premier Intercity Reserve Men", "Division 1 Men", "Division 3 Men A", "Division 3 Men B", "Premier Intercity Reserve Women", "Division 1 Women", "Youth U18", "Juniors Year 5 to 8", "Juniors Year 1 to 4"] as const;
 export const NO_TEAM = "No team";
 
 export const LISTS: Record<string, string[]> = {
@@ -20,7 +20,7 @@ export const LISTS: Record<string, string[]> = {
   PayMethods: ["Bank transfer", "Card", "Cash", "PlayHQ", "Waived"],
 };
 
-export const STARTER_TAGS = ["New for 2027", "Returning player", "Lapsed member", "Committee", "Coach", "Manager", "Umpire", "Volunteer", "Team captain", "Vice captain", "Goalkeeper", "Junior", "Youth", "Senior", "Masters", "Fees paid", "Fees owing", "Payment plan", "Fee waiver", "Needs uniform", "Uniform issued", "Uniform not returned", "Police vetted", "First aid certified", "No photos", "Sponsor contact", "Alumni", "Life Member", "Rep player", "NZ Indian Champs squad", "Has siblings in club", "Medical alert", "Social member"];
+export const STARTER_TAGS = ["New for 2027", "Returning player", "Lapsed member", "Committee", "Coach", "Manager", "Umpire", "Volunteer", "Team captain", "Vice captain", "Goalkeeper", "Junior", "Youth", "Senior", "Fees paid", "Fees owing", "Payment plan", "Fee waiver", "Needs uniform", "Uniform issued", "Uniform not returned", "Police vetted", "First aid certified", "No photos", "Sponsor contact", "Alumni", "Life Member", "Rep player", "NZ Indian Champs squad", "Has siblings in club", "Medical alert", "Social member"];
 
 // Who may see a field, beyond Admin (who sees everything):
 //  all     anyone allowed to see the member

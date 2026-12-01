@@ -8,14 +8,14 @@ export const metadata: Metadata = { title: "Hockey" };
 const groups: { id: string; title: string; intro: string; match: Team["group"][] }[] = [
   { id: "juniors", title: "Juniors", intro: "Year 1 to 8. Small-sided games, qualified coaches and lots of fun on Saturday mornings.", match: ["Juniors"] },
   { id: "youth", title: "Youth", intro: "Our U18 programme bridges juniors and seniors with structured training and match play.", match: ["Youth"] },
-  { id: "seniors", title: "Seniors", intro: "Men's and women's teams across Auckland Hockey's Saturday competitions.", match: ["Senior men", "Senior women"] },
-  { id: "masters", title: "Masters", intro: "Over-35 hockey for players who still love the game.", match: ["Masters"] },
+  { id: "men", title: "Men", intro: "Five men's teams in Auckland Hockey's Saturday competitions, from Premier Intercity to Division 3.", match: ["Senior men"] },
+  { id: "women", title: "Women", intro: "AISC doesn't have its own women's team right now. Our women play in joint teams with Western Hockey Club.", match: ["Senior women"] },
 ];
 
 export default function Hockey() {
   return (
     <>
-      <PageHero eyebrow="Hockey at AISC" title="A team for every age and stage" intro="From five-year-olds picking up a stick for the first time to masters who've played for decades. Pick your pathway to see teams, training times and the draw." />
+      <PageHero eyebrow="Hockey at AISC" title="A team for every age and stage" intro="From five-year-olds picking up a stick for the first time to players who've been on the turf for decades. Pick your pathway to see teams, training times and the draw." />
       <nav className="sticky top-[72px] z-30 border-b border-club-900/10 bg-paper/90 backdrop-blur" aria-label="Pathways">
         <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 sm:px-6">
           {groups.map((g) => (

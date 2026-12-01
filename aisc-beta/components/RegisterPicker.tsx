@@ -5,7 +5,7 @@ import { playhqFor } from "@/lib/data";
 type Choice = { code?: string; age?: string; gender?: string };
 
 const ages: Record<string, string[]> = {
-  hockey: ["Year 1 to 4", "Year 5 to 8", "Youth (U18)", "Senior (18+)", "Masters (35+)"],
+  hockey: ["Year 1 to 4", "Year 5 to 8", "Youth (U18)", "Senior (18+)"],
   cricket: ["Junior", "Senior"],
   netball: ["Senior"],
 };
@@ -25,7 +25,7 @@ function Option({ active, onClick, children }: { active: boolean; onClick: () =>
 
 export default function RegisterPicker() {
   const [c, setC] = useState<Choice>({});
-  const needsGender = c.code === "hockey" && (c.age === "Senior (18+)" || c.age === "Masters (35+)");
+  const needsGender = c.code === "hockey" && (c.age === "Senior (18+)");
   const done = c.code && c.age && (!needsGender || c.gender);
   const formName = done
     ? [c.code === "hockey" ? "Hockey" : c.code === "cricket" ? "Cricket" : "Netball", c.age, needsGender ? c.gender : "", "2027"].filter(Boolean).join(" · ")

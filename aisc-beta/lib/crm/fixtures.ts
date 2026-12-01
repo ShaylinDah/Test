@@ -75,11 +75,13 @@ function person(o: Opts): Member {
 }
 
 const sizes: [string, number, boolean, [number, number], string][] = [
-  ["Premier Men", 12, false, [18, 30], "Playing member"],
-  ["Premier Reserve Men", 10, false, [18, 34], "Playing member"],
-  ["Men's Masters", 7, false, [36, 55], "Playing member"],
-  ["Women's Division 1", 8, true, [17, 32], "Playing member"],
-  ["Women's Division 2", 6, true, [18, 45], "Playing member"],
+  ["Premier Intercity Men", 12, false, [18, 30], "Playing member"],
+  ["Premier Intercity Reserve Men", 10, false, [18, 34], "Playing member"],
+  ["Division 1 Men", 8, false, [18, 45], "Playing member"],
+  ["Division 3 Men A", 7, false, [18, 55], "Playing member"],
+  ["Division 3 Men B", 7, false, [18, 55], "Playing member"],
+  ["Premier Intercity Reserve Women", 4, true, [17, 32], "Playing member"],
+  ["Division 1 Women", 4, true, [18, 45], "Playing member"],
   ["Youth U18", 7, false, [14, 17], "Junior playing member"],
   ["Juniors Year 5 to 8", 6, false, [9, 12], "Junior playing member"],
   ["Juniors Year 1 to 4", 5, false, [5, 8], "Junior playing member"],
@@ -90,7 +92,7 @@ for (const [team, count, female, age, type] of sizes) {
   for (let i = 0; i < count; i++) {
     const junior = type.startsWith("Junior");
     const youngFemale = junior && r() < 0.4;
-    const tags = [team.startsWith("Juniors") ? "Junior" : team.startsWith("Youth") ? "Youth" : team.includes("Masters") ? "Masters" : "Senior"];
+    const tags = [team.startsWith("Juniors") ? "Junior" : team.startsWith("Youth") ? "Youth" : "Senior"];
     if (i === 0) tags.push("Team captain");
     const m = person({ team, female: female || youngFemale, age, role: "Player", type, tags,
       extra: junior ? { school: pick(schools) } : {} });
@@ -117,7 +119,7 @@ for (let i = 0; i < 6; i++) {
 }
 
 // Coaches and managers
-const staff: [string, string, string][] = [["Premier Men", "Coach", "Hockey NZ Level 2 coach"], ["Women's Division 1", "Coach", "Hockey NZ Level 1 coach"], ["Juniors Year 5 to 8", "Coach", "Hockey NZ Community coach"], ["Premier Men", "Manager", ""], ["Youth U18", "Manager", ""]];
+const staff: [string, string, string][] = [["Premier Intercity Men", "Coach", "Hockey NZ Level 2 coach"], ["Division 1 Men", "Coach", "Hockey NZ Level 1 coach"], ["Juniors Year 5 to 8", "Coach", "Hockey NZ Community coach"], ["Premier Intercity Men", "Manager", ""], ["Youth U18", "Manager", ""]];
 for (const [team, role, q] of staff) {
   person({ female: role === "Manager", age: [30, 55], role, type: "Non-playing member", tags: [role, "Police vetted"],
     extra: { team, qualification: q, policeVet: date(2026, int(1, 6), int(1, 28)), firstAid: date(2027, int(1, 12), int(1, 28)) } });
@@ -135,9 +137,9 @@ const dupOf = (src: Member, first: string, change: Record<string, string>) => {
   Object.assign(d.f, { dob: src.f.dob, gender: src.f.gender, tags: "Returning player", seasons: "2023", memberSince: "2023", feesPaid: "", amountPaid: "", paymentDate: "", paymentMethod: "", ...change });
   d.f.status = "Lapsed";
 };
-dupOf(byTeam["Premier Reserve Men"][3], byTeam["Premier Reserve Men"][3].f.firstName.slice(0, 3), { mobile: byTeam["Premier Reserve Men"][3].f.mobile });
-dupOf(byTeam["Women's Division 2"][2], byTeam["Women's Division 2"][2].f.firstName, { email: byTeam["Women's Division 2"][2].f.email.toUpperCase() });
-dupOf(byTeam["Men's Masters"][4], byTeam["Men's Masters"][4].f.firstName, {});
+dupOf(byTeam["Premier Intercity Reserve Men"][3], byTeam["Premier Intercity Reserve Men"][3].f.firstName.slice(0, 3), { mobile: byTeam["Premier Intercity Reserve Men"][3].f.mobile });
+dupOf(byTeam["Division 1 Women"][2], byTeam["Division 1 Women"][2].f.firstName, { email: byTeam["Division 1 Women"][2].f.email.toUpperCase() });
+dupOf(byTeam["Division 3 Men A"][4], byTeam["Division 3 Men A"][4].f.firstName, {});
 
 export const sampleMembers = members;
 
@@ -164,7 +166,7 @@ for (const team of TEAMS) for (const p of byTeam[team]) {
   for (const item of ["Playing shirt", "Socks"]) {
     sampleIssues.push({ id: `i${k++}`, memberId: p.id, item, size: item === "Socks" ? "One size" : p.f.shirtSize || "M", date: "2026-04-04", returned });
   }
-  if (team.startsWith("Premier")) sampleIssues.push({ id: `i${k++}`, memberId: p.id, item: "Training top", size: p.f.shirtSize || "M", date: "2026-04-04", returned });
+  if (team.startsWith("Premier Intercity")) sampleIssues.push({ id: `i${k++}`, memberId: p.id, item: "Training top", size: p.f.shirtSize || "M", date: "2026-04-04", returned });
   p.f.tags += ", Uniform issued";
 }
 

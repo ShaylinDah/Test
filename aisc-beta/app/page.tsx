@@ -35,8 +35,8 @@ export default function Home() {
           {[
             { t: "Juniors", d: "Year 1 to 8", href: "/hockey/#juniors" },
             { t: "Youth", d: "Under 18", href: "/hockey/#youth" },
-            { t: "Seniors", d: "Men and women", href: "/hockey/#seniors" },
-            { t: "Masters", d: "Over 35", href: "/hockey/#masters" },
+            { t: "Men", d: "Five senior teams", href: "/hockey/#men" },
+            { t: "Women", d: "Joint teams with Western", href: "/hockey/#women" },
           ].map((c) => (
             <Link key={c.t} href={c.href} className="group rounded-2xl border border-club-900/10 p-5 transition hover:border-club-700 sm:p-6">
               <h3 className="text-lg font-bold sm:text-xl">{c.t}</h3>

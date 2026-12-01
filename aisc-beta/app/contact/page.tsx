@@ -27,7 +27,7 @@ export default function Contact() {
           ))}
           <div className="rounded-2xl bg-club-900 p-6 text-white">
             <p className="text-sm font-bold uppercase tracking-wider text-white/70">Where we train</p>
-            <p className="mt-2 text-white/85">Premier Reserve men train Tuesdays from 6:00 pm at Avondale College.</p>
+            <p className="mt-2 text-white/85">Premier Intercity Reserve men train Tuesdays from 6:00 pm at Avondale College.</p>
             <a className="mt-2 inline-block text-sm font-semibold text-white hover:underline" href="https://www.google.com/maps/search/?api=1&query=Avondale+College+Auckland" target="_blank" rel="noopener noreferrer">Map ↗</a>
           </div>
         </div>
