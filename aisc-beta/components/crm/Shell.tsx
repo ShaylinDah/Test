@@ -8,6 +8,8 @@ import LoginForm from "./LoginForm";
 
 const NAV: { area: Area; href: string; label: string }[] = [
   { area: "dashboard", href: "/crm/home/", label: "Dashboard" },
+  { area: "photos", href: "/crm/photos/", label: "Photos" },
+  { area: "files", href: "/crm/files/", label: "Documents" },
   { area: "members", href: "/crm/members/", label: "Members" },
   { area: "teams", href: "/crm/teams/", label: "Team Builder" },
   { area: "attendance", href: "/crm/attendance/", label: "Attendance" },

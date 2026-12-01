@@ -8,6 +8,8 @@ export const CAN = [
   ["Track uniforms and gear", "Record what was issued, to whom and in what size, and who still has to return it."],
   ["Message a team", "Coaches and managers write to their team and see exactly who it would reach, parents included for juniors."],
   ["Reports and Excel", "See graphs of members, fees, attendance and uniforms, and download any list as a real Excel file."],
+  ["Share photos and documents", "Members see the club gallery and documents. Each team gets its own photo album and document folder, and committee folders are for admins only. Coaches and managers can upload to their own team."],
+  ["Pause an account", "Admins can pause anyone so they can't sign in, and give one person access to one extra folder."],
   ["Import from Excel", "Upload the member sheet to add or update people in bulk."],
   ["Member card", "Every member gets a digital member card with their ID, team and status."],
 ];
@@ -18,6 +20,7 @@ export const CANT = [
   ["Real security", "Test passwords are shared and the preview has no two-step sign-in. The real system signs people in with a one-time email link."],
   ["Shared changes", "What you change is saved in your own browser only. Other people won't see it, and Reset demo puts everything back."],
   ["Live PlayHQ or Hockey NZ link", "The real system imports the club's PlayHQ registration export. In the preview, the PlayHQ ID is just a field."],
+  ["Real file storage", "Photos you upload are shrunk and kept in your browser only. Uploaded documents can be downloaded during the same visit, and the sample documents are placeholders."],
   ["Payments", "Fees are recorded as paid or owing, but no money can be taken."],
   ["Wallet passes and photos", "Member cards show initials, not photos, and can't be added to Apple or Google Wallet yet."],
   ["Cricket and netball", "The preview covers hockey only."],

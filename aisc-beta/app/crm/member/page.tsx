@@ -6,7 +6,59 @@ import { useCrm } from "@/lib/crm/store";
 import { canEditField, canSeeField, relation, rolesOf } from "@/lib/crm/perm";
 import { FIELDS, FIELD_GROUPS, LISTS, splitList } from "@/lib/crm/schema";
 import { attendance } from "@/lib/crm/util";
-import { Avatar, Badge, H1, btn, btnLight, card, fmt, fullName, input, PreviewNote } from "@/components/crm/ui";
+import { Avatar, Badge, btn, btnLight, card, fmt, fullName, input, PreviewNote } from "@/components/crm/ui";
+import { FOLDERS, canSeeFolder, folderById } from "@/lib/crm/files";
+import type { Member } from "@/lib/crm/types";
+
+function AccessPanel({ m }: { m: Member }) {
+  const { user, members, grants, setGrant, setPaused } = useCrm();
+  const [pick, setPick] = useState("");
+  const mine = grants[m.id] ?? [];
+  const self = user?.id === m.id;
+  const paused = m.f.paused === "Yes";
+  const options = FOLDERS.filter((f) => f.area !== "club" && !mine.includes(f.id) && !canSeeFolder(m, f, members, []));
+  const label = (id: string) => { const f = folderById(id); return f ? (f.area === "team" ? `${f.team} ${f.kind === "photos" ? "photos" : "documents"}` : f.name) : id; };
+  return (
+    <section className={`${card} mb-4`}>
+      <h2 className="font-bold">Account and access</h2>
+      <div className="mt-3 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
+        <div>
+          <p className="text-sm font-semibold">Sign-in</p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            {paused ? <Badge tone="red">Paused: can&apos;t sign in</Badge> : <Badge>Active: can sign in</Badge>}
+            {self ? <span className="text-xs text-club-900/60">You can&apos;t pause your own account.</span> : (
+              <button type="button" className={paused ? btn : btnLight} onClick={() => setPaused(m.id, !paused)}>{paused ? "Unpause account" : "Pause account"}</button>
+            )}
+          </div>
+          <p className="mt-2 text-xs text-club-900/60">Pausing stops sign-in straight away. Nothing is deleted, and unpausing restores everything.</p>
+        </div>
+        <div>
+          <p className="text-sm font-semibold">Extra folders</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {mine.map((id) => (
+              <li key={id} className="inline-flex items-center gap-1 rounded-full bg-club-100 py-1 pl-3 pr-1 text-xs font-semibold text-club-800">
+                {label(id)}
+                <button type="button" aria-label={`Remove ${label(id)}`} className="grid h-5 w-5 place-items-center rounded-full hover:bg-white" onClick={() => setGrant(m.id, id, false, label(id))}>×</button>
+              </li>
+            ))}
+            {mine.length === 0 && <li className="text-xs text-club-900/60">None. They see what their role and team allow.</li>}
+          </ul>
+          <div className="mt-2 flex gap-2">
+            <select className={input} value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Folder to give access to">
+              <option value="">Give access to a folder…</option>
+              {["committee", "team"].map((area) => (
+                <optgroup key={area} label={area === "committee" ? "Committee folders" : "Team folders"}>
+                  {options.filter((f) => f.area === area).map((f) => <option key={f.id} value={f.id}>{label(f.id)}</option>)}
+                </optgroup>
+              ))}
+            </select>
+            <button type="button" className={btn} disabled={!pick} onClick={() => { setGrant(m.id, pick, true, label(pick)); setPick(""); }}>Add</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 const field = (k: string) => FIELDS.find((f) => f.key === k)!;
 
@@ -71,6 +123,7 @@ function Profile() {
 
       {tab === "details" && (
         <>
+          {rel === "admin" && <AccessPanel m={m} />}
           {editable.length > 0 && (
             <div className="mb-4 flex flex-wrap items-center gap-2">
               {editing ? (

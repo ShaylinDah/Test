@@ -96,7 +96,7 @@ function Members() {
             {list.map((m) => (
               <tr key={m.id} className={sel.has(m.id) ? "bg-club-100/50" : ""}>
                 <td className="px-3 py-2"><input type="checkbox" aria-label={`Select ${m.f.firstName}`} checked={sel.has(m.id)} onChange={() => toggle(m.id)} /></td>
-                <td className="px-3 py-2"><MemberLink m={m} />{m.source === "sample" ? "" : <span className="ml-1 text-xs text-club-700">●</span>}</td>
+                <td className="px-3 py-2"><MemberLink m={m} />{m.f.paused === "Yes" && <span className="ml-1"><Badge tone="red">Paused</Badge></span>}{m.source === "sample" ? "" : <span className="ml-1 text-xs text-club-700">●</span>}</td>
                 <td className="px-3 py-2 font-mono text-xs text-club-900/70">{m.f.username}</td>
                 <td className="px-3 py-2">{m.f.loginRole}</td>
                 <td className="px-3 py-2">{m.f.team || <span className="text-club-900/40">–</span>}</td>

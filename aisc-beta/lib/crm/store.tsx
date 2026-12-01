@@ -4,13 +4,14 @@ import sheet from "./sheet-data.json";
 import { sampleMembers, sampleSessions, sampleIssues } from "./fixtures";
 import { headerToKey, splitList } from "./schema";
 import type { Account, Issue, Member, Message, Session } from "./types";
+import { sampleFiles, type ClubFile, type FileLog } from "./files";
 
 const KEY = "aisc-crm-preview-v1";
 const USER_KEY = "aisc-crm-preview-user";
 // Changes whenever the member sheet is re-imported or the sample members change.
-const DATA_VERSION = `${sheet.importedAt}|${sheet.accounts.length}|${sampleMembers.length}`;
+const DATA_VERSION = `files-v1|${sheet.importedAt}|${sheet.accounts.length}|${sampleMembers.length}|${sampleFiles.length}`;
 
-type Data = { members: Member[]; sessions: Session[]; issues: Issue[]; outbox: Message[]; accounts: Account[]; extraTags: string[] };
+type Data = { members: Member[]; sessions: Session[]; issues: Issue[]; outbox: Message[]; accounts: Account[]; extraTags: string[]; files: ClubFile[]; fileLog: FileLog[]; grants: Record<string, string[]> };
 
 export function rowToFields(row: Record<string, string>) {
   const f: Record<string, string> = {};
@@ -33,6 +34,9 @@ function initial(): Data {
     outbox: [],
     accounts: [...(sheet.accounts as Account[])],
     extraTags: [],
+    files: structuredClone(sampleFiles),
+    fileLog: [],
+    grants: {},
   };
 }
 
@@ -57,6 +61,11 @@ type Ctx = Data & {
   send: (m: Omit<Message, "id" | "date" | "from">) => void;
   importMembers: (rows: Record<string, string>[], passwords: Record<string, string>) => Promise<{ added: number; updated: number }>;
   addTag: (t: string) => void;
+  addFile: (f: Omit<ClubFile, "id" | "by" | "date"> & { id?: string }) => void;
+  deleteFile: (id: string) => void;
+  setGrant: (memberId: string, folderId: string, on: boolean, folderName: string) => void;
+  setPaused: (memberId: string, paused: boolean) => void;
+  myGrants: string[];
 };
 const C = createContext<Ctx | null>(null);
 
@@ -81,7 +90,8 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
     try { localStorage.setItem(KEY, JSON.stringify({ version: DATA_VERSION, data })); } catch {}
   }, [data, ready]);
 
-  const user = useMemo(() => data.members.find((m) => m.id === userId) ?? null, [data.members, userId]);
+  // A paused account is signed out straight away.
+  const user = useMemo(() => data.members.find((m) => m.id === userId && m.f.paused !== "Yes") ?? null, [data.members, userId]);
   const by = user ? `${user.f.firstName} ${user.f.lastName}` : undefined;
 
   const login = useCallback(async (username: string, password: string) => {
@@ -91,6 +101,7 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
     if ((await sha256(password)) !== acct.hash) return "That password doesn't match.";
     const m = data.members.find((x) => x.f.username.toLowerCase() === u);
     if (!m) return "That login has no member record.";
+    if (m.f.paused === "Yes") return "This account is paused. Please contact a club admin.";
     setUserId(m.id);
     try { localStorage.setItem(USER_KEY, m.id); } catch {}
     return null;
@@ -183,7 +194,39 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
 
   const addTag = (t: string) => mutate((d) => { if (!d.extraTags.includes(t)) d.extraTags.push(t); return d; });
 
-  const value: Ctx = { ...data, ready, user, login, logout, reset, update, setTeam, merge, saveSession, issue, toggleReturned, send, importMembers, addTag };
+  const stamp = () => ({ date: new Date().toISOString(), by: by ?? "" });
+  const addFile: Ctx["addFile"] = (f) => mutate((d) => {
+    d.files.unshift({ ...f, id: f.id ?? `u${Date.now()}${Math.random().toString(36).slice(2, 6)}`, by: user?.f.username ?? "", date: today() });
+    d.fileLog.unshift({ ...stamp(), text: `Uploaded "${f.name}"` });
+    return d;
+  });
+  const deleteFile: Ctx["deleteFile"] = (id) => mutate((d) => {
+    const f = d.files.find((x) => x.id === id);
+    d.files = d.files.filter((x) => x.id !== id);
+    if (f) d.fileLog.unshift({ ...stamp(), text: `Deleted "${f.name}"` });
+    return d;
+  });
+  const setGrant: Ctx["setGrant"] = (memberId, folderId, on, folderName) => mutate((d) => {
+    const cur = new Set(d.grants[memberId] ?? []);
+    if (on) cur.add(folderId); else cur.delete(folderId);
+    d.grants[memberId] = [...cur];
+    const m = d.members.find((x) => x.id === memberId);
+    const who = m ? `${m.f.firstName} ${m.f.lastName}` : memberId;
+    d.fileLog.unshift({ ...stamp(), text: `${on ? "Gave" : "Removed"} ${who} ${on ? "access to" : "access from"} ${folderName}` });
+    m?.history.push({ date: today(), text: `${on ? "Given" : "Removed from"} extra folder: ${folderName}`, by });
+    return d;
+  });
+  const setPaused: Ctx["setPaused"] = (memberId, paused) => mutate((d) => {
+    const m = d.members.find((x) => x.id === memberId);
+    if (!m) return d;
+    m.f.paused = paused ? "Yes" : "";
+    m.history.push({ date: today(), text: paused ? "Account paused (can't sign in)" : "Account unpaused", by });
+    d.fileLog.unshift({ ...stamp(), text: `${paused ? "Paused" : "Unpaused"} ${m.f.firstName} ${m.f.lastName}` });
+    return d;
+  });
+  const myGrants = user ? data.grants[user.id] ?? [] : [];
+
+  const value: Ctx = { ...data, ready, user, login, logout, reset, update, setTeam, merge, saveSession, issue, toggleReturned, send, importMembers, addTag, addFile, deleteFile, setGrant, setPaused, myGrants };
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

@@ -179,6 +179,8 @@ export default function Home() {
       )}
 
       <div className="flex flex-wrap gap-2">
+        <Link href="/crm/photos/" className={btnLight}>Photos</Link>
+        <Link href="/crm/files/" className={btnLight}>Documents</Link>
         <Link href="/crm/member/?id=me" className={btnLight}>Update my details</Link>
         <Link href="/crm/card/" className={btnLight}>My member card</Link>
       </div>

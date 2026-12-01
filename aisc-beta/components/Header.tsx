@@ -58,7 +58,7 @@ export default function Header() {
               <Link href="/crm/home/" className="hidden sm:inline-flex whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-white/90 hover:bg-white/10">
                 {user.f.preferredName || user.f.firstName}
               </Link>
-              <button type="button" onClick={signOut} className="whitespace-nowrap rounded-full border border-white/30 px-3 py-2 text-sm font-semibold hover:bg-white/10">
+              <button type="button" onClick={signOut} className="hidden sm:inline-flex whitespace-nowrap rounded-full border border-white/30 px-3 py-2 text-sm font-semibold hover:bg-white/10">
                 Sign out
               </button>
             </>
