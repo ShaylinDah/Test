@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useCrm } from "@/lib/crm/store";
 import { useState } from "react";
 import Logo from "./Logo";
 import { HOCKEY_PLAYHQ, CRICKET_PLAYHQ } from "@/lib/data";
@@ -22,6 +23,9 @@ const nav = [
 export default function Header() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
+  const router = useRouter();
+  const { user, logout } = useCrm();
+  const signOut = () => { logout(); setOpen(false); router.push("/crm/"); };
   return (
     <header className="sticky top-0 z-40 bg-club-900 text-white shadow-lg shadow-club-950/20">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -49,9 +53,20 @@ export default function Header() {
             <span className="h-2 w-2 rounded-full bg-turf-500" aria-hidden="true" />
             My PlayHQ
           </a>
-          <Link href="/crm/" className="hidden sm:inline-flex whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-white/90 hover:bg-white/10">
-            Member login
-          </Link>
+          {user ? (
+            <>
+              <Link href="/crm/home/" className="hidden sm:inline-flex whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-white/90 hover:bg-white/10">
+                {user.f.preferredName || user.f.firstName}
+              </Link>
+              <button type="button" onClick={signOut} className="whitespace-nowrap rounded-full border border-white/30 px-3 py-2 text-sm font-semibold hover:bg-white/10">
+                Sign out
+              </button>
+            </>
+          ) : (
+            <Link href="/crm/" className="hidden sm:inline-flex whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-white/90 hover:bg-white/10">
+              Member login
+            </Link>
+          )}
           <Link href="/join/" className="whitespace-nowrap rounded-full bg-accent-500 px-4 py-2 text-sm font-bold text-white hover:bg-accent-600">
             Join AISC
           </Link>
@@ -76,9 +91,20 @@ export default function Header() {
               {n.label}
             </Link>
           ))}
-          <Link href="/crm/" onClick={() => setOpen(false)} className="mt-2 block rounded-md px-2 py-3 font-semibold text-white">
-            Member login
-          </Link>
+          {user ? (
+            <>
+              <Link href="/crm/home/" onClick={() => setOpen(false)} className="mt-2 block rounded-md px-2 py-3 font-semibold text-white">
+                My dashboard
+              </Link>
+              <button type="button" onClick={signOut} className="block w-full rounded-md px-2 py-3 text-left font-semibold text-white">
+                Sign out
+              </button>
+            </>
+          ) : (
+            <Link href="/crm/" onClick={() => setOpen(false)} className="mt-2 block rounded-md px-2 py-3 font-semibold text-white">
+              Member login
+            </Link>
+          )}
           <a href={HOCKEY_PLAYHQ} target="_blank" rel="noopener noreferrer" className="block rounded-md px-2 py-3 font-semibold text-white">
             Hockey on PlayHQ ↗
           </a>

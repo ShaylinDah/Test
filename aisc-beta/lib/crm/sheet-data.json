@@ -1,5 +1,5 @@
 {
- "importedAt": "2026-12-01T10:31:46.390Z",
+ "importedAt": "2026-12-01T11:33:08.062Z",
  "rows": [
   {
    "Username": "RajPan001",
@@ -437,8 +437,8 @@
    "Username": "ShaylinDah009",
    "First name": "Shaylin",
    "Last name": "Dahya",
-   "Login role": "Player",
-   "Other roles": "",
+   "Login role": "Admin",
+   "Other roles": "Player",
    "Preferred name": "",
    "Date of birth": "",
    "Gender": "Prefer not to say",
@@ -484,7 +484,7 @@
    "Photo consent": "Yes",
    "Email consent": "Yes",
    "Privacy consent date": "01/12/2026",
-   "Tags": "Returning player",
+   "Tags": "Returning player, Committee",
    "Notes": "Demo record. Contact details are placeholders, not real."
   },
   {
@@ -1404,6 +1404,60 @@
    "Privacy consent date": "01/12/2026",
    "Tags": "Junior, Has siblings in club",
    "Notes": "Demo record. Contact details are placeholders, not real."
+  },
+  {
+   "Username": "VinnayPar027",
+   "First name": "Vinnay",
+   "Last name": "Parhboo",
+   "Login role": "Admin",
+   "Other roles": "",
+   "Preferred name": "",
+   "Date of birth": "",
+   "Gender": "Prefer not to say",
+   "Photo file name": "",
+   "Email": "vinnay.parhboo@example.com",
+   "Mobile": "021 555 7822",
+   "Street address": "",
+   "Suburb": "Three Kings",
+   "City": "Auckland",
+   "Postcode": "1042",
+   "Membership type": "Non-playing member",
+   "Status": "Active",
+   "Member since": "2016",
+   "Seasons played": "2024, 2025, 2026",
+   "Life member year": "",
+   "Fees paid 2027": "",
+   "Amount paid (NZ$)": "",
+   "Payment date": "",
+   "Payment method": "",
+   "Team": "",
+   "Position": "",
+   "Shirt number": "",
+   "PlayHQ / Hockey NZ ID": "",
+   "Coaching or umpire qualification": "",
+   "School": "",
+   "Parent/guardian name": "",
+   "Parent/guardian email": "",
+   "Parent/guardian mobile": "",
+   "Parent/guardian relationship": "",
+   "Linked children (usernames)": "",
+   "Emergency contact name": "Placeholder contact",
+   "Emergency contact mobile": "021 555 1978",
+   "Emergency contact relationship": "Other",
+   "Medical notes": "",
+   "Volunteer roles": "",
+   "Police vet date": "",
+   "First aid expiry": "",
+   "Shirt size": "",
+   "Shorts/skirt size": "",
+   "Items issued": "",
+   "Issue date": "",
+   "Returned": "",
+   "Photo consent": "Yes",
+   "Email consent": "Yes",
+   "Privacy consent date": "01/12/2026",
+   "Tags": "Committee",
+   "Notes": "Demo record. Contact details are placeholders, not real."
   }
  ],
  "accounts": [
@@ -1509,6 +1563,10 @@
   },
   {
    "username": "DemoYou026",
+   "hash": "f5fe63aad7f4f2ee90e1b320cbcfec670b88f90493893be051e9db2a99be1a99"
+  },
+  {
+   "username": "VinnayPar027",
    "hash": "f5fe63aad7f4f2ee90e1b320cbcfec670b88f90493893be051e9db2a99be1a99"
   }
  ]
