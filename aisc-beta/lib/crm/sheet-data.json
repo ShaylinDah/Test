@@ -1,5 +1,5 @@
 {
- "importedAt": "2026-12-01T12:15:41.280Z",
+ "importedAt": "2026-12-01T20:17:06.753Z",
  "rows": [
   {
    "Username": "RajPan001",
@@ -1406,8 +1406,8 @@
    "Notes": "Demo record. Contact details are placeholders, not real."
   },
   {
-   "Username": "VinnayPar027",
-   "First name": "Vinnay",
+   "Username": "VinayPar027",
+   "First name": "Vinay",
    "Last name": "Parhboo",
    "Login role": "Admin",
    "Other roles": "",
@@ -1415,7 +1415,7 @@
    "Date of birth": "",
    "Gender": "Prefer not to say",
    "Photo file name": "",
-   "Email": "vinnay.parhboo@example.com",
+   "Email": "vinay.parhboo@example.com",
    "Mobile": "021 555 7822",
    "Street address": "",
    "Suburb": "Three Kings",
@@ -1566,7 +1566,7 @@
    "hash": "f5fe63aad7f4f2ee90e1b320cbcfec670b88f90493893be051e9db2a99be1a99"
   },
   {
-   "username": "VinnayPar027",
+   "username": "VinayPar027",
    "hash": "f5fe63aad7f4f2ee90e1b320cbcfec670b88f90493893be051e9db2a99be1a99"
   }
  ]
