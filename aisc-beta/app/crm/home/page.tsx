@@ -5,6 +5,7 @@ import { childrenOf, has, isAdmin, teamsOf } from "@/lib/crm/perm";
 import { attendance, dmy, findDuplicates } from "@/lib/crm/util";
 import { splitList, TEAMS } from "@/lib/crm/schema";
 import type { Member } from "@/lib/crm/types";
+import { ToolsButton } from "@/components/crm/Tools";
 import { Badge, Bars, H1, MemberLink, btn, btnLight, card, fmt, fullName } from "@/components/crm/ui";
 
 function Stat({ label, value, href, tone }: { label: string; value: React.ReactNode; href?: string; tone?: "red" }) {
@@ -64,7 +65,10 @@ export default function Home() {
 
   return (
     <>
-      <H1 sub={`Kia ora ${user.f.preferredName || user.f.firstName}. Here's what matters for you today.`}>Dashboard</H1>
+      <div className="flex items-start justify-between gap-3">
+        <H1 sub={`Kia ora ${user.f.preferredName || user.f.firstName}. Here's what matters for you today.`}>Dashboard</H1>
+        <ToolsButton className="shrink-0" />
+      </div>
 
       {admin && (
         <Section title="Club at a glance">
