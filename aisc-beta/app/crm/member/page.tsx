@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
@@ -9,6 +9,7 @@ import { attendance } from "@/lib/crm/util";
 import { Avatar, Badge, btn, btnLight, card, fmt, fullName, input, PreviewNote } from "@/components/crm/ui";
 import { FOLDERS, canSeeFolder, folderById } from "@/lib/crm/files";
 import type { Member } from "@/lib/crm/types";
+import MemberCard from "@/components/crm/MemberCard";
 
 function AccessPanel({ m }: { m: Member }) {
   const { user, members, grants, setGrant, setPaused } = useCrm();
@@ -64,9 +65,13 @@ const field = (k: string) => FIELDS.find((f) => f.key === k)!;
 
 function Profile() {
   const { user, members, sessions, issues, update } = useCrm();
-  const id = useSearchParams().get("id") ?? "me";
+  const params = useSearchParams();
+  const id = params.get("id") ?? "me";
+  const tabParam = params.get("tab");
   const m = id === "me" ? user : members.find((x) => x.id === id);
-  const [tab, setTab] = useState<"details" | "history" | "attendance">("details");
+  type Tab = "details" | "card" | "history" | "attendance";
+  const [tab, setTab] = useState<Tab>(tabParam === "card" ? "card" : "details");
+  useEffect(() => { setTab(tabParam === "card" ? "card" : "details"); }, [id, tabParam]);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Record<string, string>>({});
   if (!user) return null;
@@ -112,11 +117,11 @@ function Profile() {
             {m.f.medical && canSeeField(rel, field("medical")) && <Badge tone="red">Medical alert</Badge>}
           </div>
         </div>
-        <Link href={`/crm/card/?id=${m.id}`} className={btnLight}>Member card</Link>
       </div>
 
       <div className="mb-4 flex flex-wrap gap-1">
         <button type="button" className={tabCls("details")} onClick={() => setTab("details")}>Details</button>
+        <button type="button" className={tabCls("card")} onClick={() => setTab("card")}>Member card</button>
         <button type="button" className={tabCls("history")} onClick={() => setTab("history")}>History</button>
         {m.f.team && <button type="button" className={tabCls("attendance")} onClick={() => setTab("attendance")}>Attendance</button>}
       </div>
@@ -197,6 +202,14 @@ function Profile() {
           ))}
           {timeline.length === 0 && <li className="pl-5 text-club-900/60">No history yet.</li>}
         </ol>
+      )}
+
+      {tab === "card" && (
+        <>
+          <p className="mb-4 text-club-900/60">Show it at the clubrooms, prizegiving or partner discounts.</p>
+          <MemberCard m={m} />
+          <PreviewNote>The real card shows the member&apos;s photo and a scannable code, and can be added to Apple Wallet or Google Wallet.</PreviewNote>
+        </>
       )}
 
       {tab === "attendance" && (

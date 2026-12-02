@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { thisWeekend, results, posts, fmtDate } from "@/lib/data";
+import { thisWeekend, results, fmtDate } from "@/lib/data";
+import { LatestNews } from "@/components/SiteContent";
 import { photos, sponsorLogos, gallery, YOUTUBE_CHANNEL } from "@/lib/media";
 import Photo from "@/components/Photo";
 import HeroVideo from "@/components/HeroVideo";
@@ -8,7 +9,6 @@ import { FixtureCard, ResultRow, SectionTitle, SampleTag, btnPrimary, btnGhost }
 const linkCls = "text-sm font-semibold text-club-700 hover:underline";
 
 export default function Home() {
-  const latest = [...posts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   return (
     <>
       {/* Hero: one message, two actions */}
@@ -68,14 +68,7 @@ export default function Home() {
         <div>
           <SectionTitle title="Club news" action={<Link href="/news/" className={linkCls}>All news →</Link>} />
           <ul className="divide-y divide-club-900/10">
-            {latest.map((p) => (
-              <li key={p.slug}>
-                <Link href={`/news/${p.slug}/`} className="group block py-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-club-900/50">{fmtDate(p.date, { day: "numeric", month: "long", year: "numeric" })}</p>
-                  <h3 className="mt-1 text-lg font-bold group-hover:text-accent-500">{p.title}</h3>
-                </Link>
-              </li>
-            ))}
+            <LatestNews />
           </ul>
         </div>
       </section>

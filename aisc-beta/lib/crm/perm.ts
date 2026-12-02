@@ -46,13 +46,13 @@ export function canEditField(rel: Rel, f: Field) {
 }
 export const visibleFields = (rel: Rel) => FIELDS.filter((f) => canSeeField(rel, f));
 
-export type Area = "dashboard" | "members" | "teams" | "attendance" | "uniforms" | "duplicates" | "reports" | "messages" | "data" | "card" | "profile" | "about" | "photos" | "files";
+export type Area = "dashboard" | "members" | "teams" | "attendance" | "uniforms" | "duplicates" | "reports" | "messages" | "data" | "card" | "profile" | "about" | "photos" | "files" | "news";
 export function canUse(u: Member | null, a: Area): boolean {
   if (!u) return false;
   switch (a) {
     case "dashboard": case "card": case "profile": case "about": case "photos": case "files": return true;
     case "members": case "teams": case "attendance": case "messages": case "reports": return isStaff(u);
     case "uniforms": return has(u, "Admin", "Manager");
-    case "duplicates": case "data": return isAdmin(u);
+    case "duplicates": case "data": case "news": return isAdmin(u);
   }
 }

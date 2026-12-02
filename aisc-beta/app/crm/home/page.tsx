@@ -148,7 +148,7 @@ export default function Home() {
                 <p className="font-bold">{fullName(k)}</p>
                 <div className="flex gap-2">
                   <Link href={`/crm/member/?id=${k.id}`} className={btnLight}>Profile and medical</Link>
-                  <Link href={`/crm/card/?id=${k.id}`} className={btnLight}>Member card</Link>
+                  <Link href={`/crm/member/?id=${k.id}&tab=card`} className={btnLight}>Member card</Link>
                 </div>
               </div>
               <MyHockey m={k} />
@@ -172,7 +172,7 @@ export default function Home() {
           <div className={`${card} border-amber-300 bg-amber-50`}>
             <p className="text-lg font-bold">Life Member{user.f.lifeYear && ` since ${user.f.lifeYear}`}</p>
             <p className="mt-1 text-sm text-club-900/70">Thank you for everything you&apos;ve given AISC{user.f.memberSince && ` since ${user.f.memberSince}`}. Your member card shows your life membership at every club event.</p>
-            <Link href="/crm/card/" className={`${btn} mt-4`}>Open my member card</Link>
+            <Link href="/crm/member/?id=me&tab=card" className={`${btn} mt-4`}>Open my member card</Link>
           </div>
         </Section>
       )}
@@ -182,7 +182,7 @@ export default function Home() {
           <div className={card}>
             <p className="font-bold">{user.f.membershipType || "Associate member"}</p>
             <p className="mt-1 text-sm text-club-900/70">Associate membership is NZ$25 a year and keeps you connected to club news, events and the AGM.</p>
-            <Link href="/crm/card/" className={`${btn} mt-4`}>Open my member card</Link>
+            <Link href="/crm/member/?id=me&tab=card" className={`${btn} mt-4`}>Open my member card</Link>
           </div>
         </Section>
       )}
@@ -191,7 +191,7 @@ export default function Home() {
         <Link href="/crm/photos/" className={btnLight}>Photos</Link>
         <Link href="/crm/files/" className={btnLight}>Documents</Link>
         <Link href="/crm/member/?id=me" className={btnLight}>Update my details</Link>
-        <Link href="/crm/card/" className={btnLight}>My member card</Link>
+        <Link href="/crm/member/?id=me&tab=card" className={btnLight}>My member card</Link>
       </div>
     </>
   );

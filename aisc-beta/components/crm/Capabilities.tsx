@@ -10,15 +10,16 @@ export const CAN = [
   ["Reports and Excel", "See graphs of members, fees, attendance and uniforms, and download any list as a real Excel file."],
   ["Share photos and documents", "Members see the club gallery and documents. Each team gets its own photo album and document folder, and committee folders are for admins only. Coaches and managers can upload to their own team."],
   ["Pause an account", "Admins can pause anyone so they can't sign in, and give one person access to one extra folder."],
+  ["Update news and events", "Admins add, edit or take down news posts and events from the Tools box, and the public News and Events pages change straight away."],
   ["Import from Excel", "Upload the member sheet to add or update people in bulk."],
-  ["Member card", "Every member gets a digital member card with their ID, team and status."],
+  ["Member card", "Every member gets a digital member card with their ID, team and status, under My profile."],
 ];
 
 export const CANT = [
   ["Real members", "Apart from the test logins, everyone in the preview is made up. Real names and contact details stay out of a demo for privacy."],
   ["Real emails and texts", "Messages show who they would go to, but nothing is actually sent."],
   ["Real security", "Test passwords are shared and the preview has no two-step sign-in. The real system signs people in with a one-time email link."],
-  ["Shared changes", "What you change is saved in your own browser only. Other people won't see it, and Reset demo puts everything back."],
+  ["Shared changes", "What you change, including news and events, is saved in your own browser only. Other people won't see it, and Reset demo puts everything back."],
   ["Live PlayHQ or Hockey NZ link", "The real system imports the club's PlayHQ registration export. In the preview, the PlayHQ ID is just a field."],
   ["Real file storage", "Photos you upload are shrunk and kept in your browser only. Uploaded documents can be downloaded during the same visit, and the sample documents are placeholders."],
   ["Payments", "Fees are recorded as paid or owing, but no money can be taken."],

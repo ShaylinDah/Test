@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
 import { rolesOf } from "@/lib/crm/perm";
 import { ToolsButton } from "./Tools";
+import { resetContent } from "@/lib/site-content";
 import { Badge, btn, fullName } from "./ui";
 import LoginForm from "./LoginForm";
 
@@ -39,7 +40,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex gap-2">
             <button type="button" className="rounded-full border border-club-900/15 px-3 py-1.5 text-xs font-semibold hover:border-accent-500 hover:text-accent-600"
-              onClick={() => { if (confirmReset()) { reset(); } }}>Reset demo</button>
+              onClick={() => { if (confirmReset()) { reset(); resetContent(); } }}>Reset demo</button>
             <button type="button" className={`${btn} !px-3 !py-1.5 text-xs`} onClick={() => { logout(); router.push("/crm/"); }}>Sign out</button>
           </div>
         </div>

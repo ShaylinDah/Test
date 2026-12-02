@@ -13,13 +13,13 @@ export const TOOLS: { area: Area; href: string; label: string; about: string; ic
   { area: "attendance", href: "/crm/attendance/", label: "Attendance", about: "Training registers", icon: "M8 3v3m8-3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm4 9 2 2 4-4" },
   { area: "uniforms", href: "/crm/uniforms/", label: "Uniforms and gear", about: "Kit on loan and returns", icon: "M8 4 4 7l2 3 2-1v11h8V9l2 1 2-3-4-3c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4z" },
   { area: "messages", href: "/crm/messages/", label: "Messages", about: "Email or text a group", icon: "M4 5h16v11H8l-4 4V5z" },
+  { area: "news", href: "/crm/news/", label: "News and events", about: "Update the public pages", icon: "M5 4h11v16H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zm11 4h3v10a2 2 0 0 1-2 2M8 8h5m-5 4h5m-5 4h3" },
   { area: "reports", href: "/crm/reports/", label: "Reports", about: "The club in numbers", icon: "M4 20V10m6 10V4m6 16v-7m4 7H2" },
   { area: "photos", href: "/crm/photos/", label: "Photos", about: "Club and team albums", icon: "M4 6h16v13H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01" },
   { area: "files", href: "/crm/files/", label: "Documents", about: "Club and team files", icon: "M6 3h8l5 5v13H6zM14 3v5h5M9 13h6m-6 4h6" },
   { area: "duplicates", href: "/crm/duplicates/", label: "Duplicates", about: "Merge double-ups", icon: "M9 9h11v11H9zM5 15H4V4h11v1" },
   { area: "data", href: "/crm/data/", label: "Import and export", about: "Excel in and out", icon: "M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" },
-  { area: "profile", href: "/crm/member/?id=me", label: "My profile", about: "Update my details", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0" },
-  { area: "card", href: "/crm/card/", label: "Member card", about: "Show at the club", icon: "M3 6h18v12H3zM7 10h4m-4 4h7M16 10h2v4h-2z" },
+  { area: "profile", href: "/crm/member/?id=me", label: "My profile", about: "My details and member card", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0" },
 ];
 
 export function ToolsButton({ className = "", big = false }: { className?: string; big?: boolean }) {
