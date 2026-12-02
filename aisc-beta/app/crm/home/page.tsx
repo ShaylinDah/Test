@@ -6,7 +6,7 @@ import { attendance, dmy, findDuplicates } from "@/lib/crm/util";
 import { splitList, TEAMS } from "@/lib/crm/schema";
 import type { Member } from "@/lib/crm/types";
 import { ToolsButton } from "@/components/crm/Tools";
-import { Badge, Bars, H1, MemberLink, btn, btnLight, card, fmt, fullName } from "@/components/crm/ui";
+import { Badge, Bars, MemberLink, btn, btnLight, card, fmt, fullName } from "@/components/crm/ui";
 
 function Stat({ label, value, href, tone }: { label: string; value: React.ReactNode; href?: string; tone?: "red" }) {
   const body = (
@@ -65,9 +65,14 @@ export default function Home() {
 
   return (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <H1 sub={`Kia ora ${user.f.preferredName || user.f.firstName}. Here's what matters for you today.`}>Dashboard</H1>
-        <ToolsButton className="shrink-0" />
+      {/* Same columns as the stat tiles below, so the Tools button is exactly one tile wide. */}
+      <div className="mb-8 grid grid-cols-2 items-center gap-3 lg:grid-cols-5">
+        <div className="min-w-0 lg:col-span-4">
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl [font-family:var(--font-archivo)]">Dashboard</h1>
+          <p className="mt-1 hidden text-club-900/60 lg:block">Kia ora {user.f.preferredName || user.f.firstName}. Here&apos;s what matters for you today.</p>
+        </div>
+        <ToolsButton big />
+        <p className="col-span-2 text-club-900/60 lg:hidden">Kia ora {user.f.preferredName || user.f.firstName}. Here&apos;s what matters for you today.</p>
       </div>
 
       {admin && (

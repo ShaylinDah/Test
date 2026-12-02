@@ -22,7 +22,7 @@ export const TOOLS: { area: Area; href: string; label: string; about: string; ic
   { area: "card", href: "/crm/card/", label: "Member card", about: "Show at the club", icon: "M3 6h18v12H3zM7 10h4m-4 4h7M16 10h2v4h-2z" },
 ];
 
-export function ToolsButton({ className = "" }: { className?: string }) {
+export function ToolsButton({ className = "", big = false }: { className?: string; big?: boolean }) {
   const { user } = useCrm();
   const [open, setOpen] = useState(false);
   const path = usePathname();
@@ -45,11 +45,22 @@ export function ToolsButton({ className = "" }: { className?: string }) {
 
   return (
     <>
-      <button ref={trigger} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
-        className={`inline-flex items-center gap-2 rounded-xl border-2 border-club-900 bg-white px-4 py-2 font-bold text-club-900 transition hover:bg-club-900 hover:text-white ${className}`}>
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg>
-        Tools
-      </button>
+      {big ? (
+        <button ref={trigger} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
+          className={`h-full w-full rounded-2xl border border-club-900 bg-club-900 p-5 text-left text-white transition hover:bg-club-800 ${className}`}>
+          <span className="block truncate text-sm text-white/70">Open your tools</span>
+          <span className="mt-1 flex items-center gap-2 text-3xl font-extrabold [font-family:var(--font-archivo)]">
+            <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" fill="currentColor" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg>
+            Tools
+          </span>
+        </button>
+      ) : (
+        <button ref={trigger} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
+          className={`inline-flex items-center gap-2 rounded-xl border-2 border-club-900 bg-white px-4 py-2 font-bold text-club-900 transition hover:bg-club-900 hover:text-white ${className}`}>
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg>
+          Tools
+        </button>
+      )}
       {open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-club-950/60 p-4 sm:items-center" onClick={() => setOpen(false)}>
           <div role="dialog" aria-modal="true" aria-labelledby="tools-title" className="w-full max-w-3xl rounded-3xl bg-white p-4 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
