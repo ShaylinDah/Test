@@ -4,14 +4,14 @@ import sheet from "./sheet-data.json";
 import { sampleMembers, sampleSessions, sampleIssues } from "./fixtures";
 import { headerToKey, splitList } from "./schema";
 import type { Account, Issue, Member, Message, Session } from "./types";
-import { sampleFiles, type ClubFile, type FileLog } from "./files";
+import { allFolders, sampleFiles, type ClubFile, type FileLog, type Folder } from "./files";
 
 const KEY = "aisc-crm-preview-v1";
 const USER_KEY = "aisc-crm-preview-user";
 // Changes whenever the member sheet is re-imported or the sample members change.
-const DATA_VERSION = `files-v1|${sheet.importedAt}|${sheet.accounts.length}|${sampleMembers.length}|${sampleFiles.length}`;
+const DATA_VERSION = `files-v2|${sheet.importedAt}|${sheet.accounts.length}|${sampleMembers.length}|${sampleFiles.length}`;
 
-type Data = { members: Member[]; sessions: Session[]; issues: Issue[]; outbox: Message[]; accounts: Account[]; extraTags: string[]; files: ClubFile[]; fileLog: FileLog[]; grants: Record<string, string[]> };
+type Data = { members: Member[]; sessions: Session[]; issues: Issue[]; outbox: Message[]; accounts: Account[]; extraTags: string[]; files: ClubFile[]; fileLog: FileLog[]; grants: Record<string, string[]>; editGrants: Record<string, string[]>; customFolders: Folder[]; folderMeta: Record<string, Partial<Folder>> };
 
 export function rowToFields(row: Record<string, string>) {
   const f: Record<string, string> = {};
@@ -37,6 +37,9 @@ function initial(): Data {
     files: structuredClone(sampleFiles),
     fileLog: [],
     grants: {},
+    editGrants: {},
+    customFolders: [],
+    folderMeta: {},
   };
 }
 
@@ -66,6 +69,12 @@ type Ctx = Data & {
   setGrant: (memberId: string, folderId: string, on: boolean, folderName: string) => void;
   setPaused: (memberId: string, paused: boolean) => void;
   myGrants: string[];
+  myEditGrants: string[];
+  folders: Folder[];
+  updateFile: (id: string, patch: Partial<Pick<ClubFile, "name" | "date">>) => void;
+  deleteFiles: (ids: string[]) => void;
+  saveFolder: (f: Folder) => void;
+  setEditGrant: (memberId: string, folderId: string, on: boolean, folderName: string) => void;
 };
 const C = createContext<Ctx | null>(null);
 
@@ -206,6 +215,38 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
     if (f) d.fileLog.unshift({ ...stamp(), text: `Deleted "${f.name}"` });
     return d;
   });
+  const updateFile: Ctx["updateFile"] = (id, patch) => mutate((d) => {
+    const f = d.files.find((x) => x.id === id);
+    if (!f) return d;
+    if (patch.name !== undefined && patch.name !== f.name) d.fileLog.unshift({ ...stamp(), text: `Renamed "${f.name}" to "${patch.name}"` });
+    if (patch.date !== undefined && patch.date !== f.date) d.fileLog.unshift({ ...stamp(), text: `Changed the date of "${patch.name ?? f.name}"` });
+    Object.assign(f, patch);
+    return d;
+  });
+  const deleteFiles: Ctx["deleteFiles"] = (ids) => mutate((d) => {
+    const gone = d.files.filter((x) => ids.includes(x.id));
+    d.files = d.files.filter((x) => !ids.includes(x.id));
+    if (gone.length) d.fileLog.unshift({ ...stamp(), text: gone.length === 1 ? `Deleted "${gone[0].name}"` : `Deleted ${gone.length} files` });
+    return d;
+  });
+  const saveFolder: Ctx["saveFolder"] = (f) => mutate((d) => {
+    const custom = d.customFolders.findIndex((x) => x.id === f.id);
+    if (f.custom) {
+      if (custom >= 0) d.customFolders[custom] = f; else d.customFolders.unshift({ ...f, by: user?.f.username });
+    } else {
+      d.folderMeta[f.id] = { name: f.name, about: f.about, cover: f.cover, from: f.from, to: f.to, links: f.links };
+    }
+    d.fileLog.unshift({ ...stamp(), text: custom < 0 && f.custom ? `Made the album "${f.name}"` : `Updated the album "${f.name}"` });
+    return d;
+  });
+  const setEditGrant: Ctx["setEditGrant"] = (memberId, folderId, on, folderName) => mutate((d) => {
+    const cur = new Set(d.editGrants[memberId] ?? []);
+    if (on) cur.add(folderId); else cur.delete(folderId);
+    d.editGrants[memberId] = [...cur];
+    const m = d.members.find((x) => x.id === memberId);
+    m?.history.push({ date: today(), text: `${on ? "Can now" : "Can no longer"} upload to and edit ${folderName}`, by });
+    return d;
+  });
   const setGrant: Ctx["setGrant"] = (memberId, folderId, on, folderName) => mutate((d) => {
     const cur = new Set(d.grants[memberId] ?? []);
     if (on) cur.add(folderId); else cur.delete(folderId);
@@ -225,8 +266,10 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
     return d;
   });
   const myGrants = user ? data.grants[user.id] ?? [] : [];
+  const myEditGrants = user ? data.editGrants[user.id] ?? [] : [];
+  const folders = useMemo(() => allFolders(data.customFolders, data.folderMeta), [data.customFolders, data.folderMeta]);
 
-  const value: Ctx = { ...data, ready, user, login, logout, reset, update, setTeam, merge, saveSession, issue, toggleReturned, send, importMembers, addTag, addFile, deleteFile, setGrant, setPaused, myGrants };
+  const value: Ctx = { ...data, ready, user, login, logout, reset, update, setTeam, merge, saveSession, issue, toggleReturned, send, importMembers, addTag, addFile, deleteFile, setGrant, setPaused, myGrants, myEditGrants, folders, updateFile, deleteFiles, saveFolder, setEditGrant };
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

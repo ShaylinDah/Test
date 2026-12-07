@@ -3,22 +3,44 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
-import { canEditField, canSeeField, relation, rolesOf } from "@/lib/crm/perm";
+import { canEditField, canSeeField, isAdmin, relation, rolesOf } from "@/lib/crm/perm";
 import { FIELDS, FIELD_GROUPS, LISTS, splitList } from "@/lib/crm/schema";
 import { attendance } from "@/lib/crm/util";
 import { Avatar, Badge, btn, btnLight, card, fmt, fullName, input, PreviewNote } from "@/components/crm/ui";
-import { FOLDERS, canSeeFolder, folderById } from "@/lib/crm/files";
+import { canSeeFolder, folderById, type Folder } from "@/lib/crm/files";
 import type { Member } from "@/lib/crm/types";
 import MemberCard from "@/components/crm/MemberCard";
 
 function AccessPanel({ m }: { m: Member }) {
-  const { user, members, grants, setGrant, setPaused } = useCrm();
+  const { user, members, grants, editGrants, folders, setGrant, setEditGrant, setPaused } = useCrm();
   const [pick, setPick] = useState("");
+  const [canEdit, setCanEdit] = useState(false);
   const mine = grants[m.id] ?? [];
+  const edits = editGrants[m.id] ?? [];
   const self = user?.id === m.id;
   const paused = m.f.paused === "Yes";
-  const options = FOLDERS.filter((f) => f.area !== "club" && !mine.includes(f.id) && !canSeeFolder(m, f, members, []));
-  const label = (id: string) => { const f = folderById(id); return f ? (f.area === "team" ? `${f.team} ${f.kind === "photos" ? "photos" : "documents"}` : f.name) : id; };
+  const listed = [...new Set([...mine, ...edits])];
+  const alreadySees = (f: Folder) => canSeeFolder(m, f, members, []);
+  const options = folders.filter((f) => !listed.includes(f.id) && !(isAdmin(m)));
+  const label = (id: string) => {
+    const f = folderById(id, folders);
+    if (!f) return id;
+    const kind = f.kind === "photos" ? "photos" : "documents";
+    return f.area === "team" ? (f.custom ? `${f.team}: ${f.name}` : `${f.team} ${kind}`) : f.area === "club" ? `${f.name} (${kind})` : f.name;
+  };
+  const add = () => {
+    const f = folderById(pick, folders);
+    if (!f) return;
+    if (!alreadySees(f)) setGrant(m.id, f.id, true, label(f.id));
+    if (canEdit || alreadySees(f)) setEditGrant(m.id, f.id, true, label(f.id));
+    setPick(""); setCanEdit(false);
+  };
+  const remove = (id: string) => { if (mine.includes(id)) setGrant(m.id, id, false, label(id)); if (edits.includes(id)) setEditGrant(m.id, id, false, label(id)); };
+  const groups: [string, (f: Folder) => boolean][] = [
+    ["Photo albums", (f) => f.kind === "photos"],
+    ["Club and team documents", (f) => f.kind === "docs" && f.area !== "committee"],
+    ["Committee folders", (f) => f.area === "committee"],
+  ];
   return (
     <section className={`${card} mb-4`}>
       <h2 className="font-bold">Account and access</h2>
@@ -34,27 +56,42 @@ function AccessPanel({ m }: { m: Member }) {
           <p className="mt-2 text-xs text-club-900/60">Pausing stops sign-in straight away. Nothing is deleted, and unpausing restores everything.</p>
         </div>
         <div>
-          <p className="text-sm font-semibold">Extra folders</p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {mine.map((id) => (
-              <li key={id} className="inline-flex items-center gap-1 rounded-full bg-club-100 py-1 pl-3 pr-1 text-xs font-semibold text-club-800">
-                {label(id)}
-                <button type="button" aria-label={`Remove ${label(id)}`} className="grid h-5 w-5 place-items-center rounded-full hover:bg-white" onClick={() => setGrant(m.id, id, false, label(id))}>×</button>
-              </li>
-            ))}
-            {mine.length === 0 && <li className="text-xs text-club-900/60">None. They see what their role and team allow.</li>}
-          </ul>
-          <div className="mt-2 flex gap-2">
-            <select className={input} value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Folder to give access to">
-              <option value="">Give access to a folder…</option>
-              {["committee", "team"].map((area) => (
-                <optgroup key={area} label={area === "committee" ? "Committee folders" : "Team folders"}>
-                  {options.filter((f) => f.area === area).map((f) => <option key={f.id} value={f.id}>{label(f.id)}</option>)}
-                </optgroup>
-              ))}
-            </select>
-            <button type="button" className={btn} disabled={!pick} onClick={() => { setGrant(m.id, pick, true, label(pick)); setPick(""); }}>Add</button>
-          </div>
+          <p className="text-sm font-semibold">Extra albums and folders</p>
+          {isAdmin(m) ? <p className="mt-2 text-xs text-club-900/60">Admins already see and edit everything.</p> : (
+            <>
+              <ul className="mt-2 divide-y divide-club-900/10 rounded-xl border border-club-900/10">
+                {listed.map((id) => {
+                  return (
+                    <li key={id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm">
+                      <span className="min-w-0 flex-1 basis-40 font-semibold">{label(id)}</span>
+                      <label className="flex items-center gap-1.5 text-xs">
+                        <input type="checkbox" checked={edits.includes(id)} onChange={(e) => setEditGrant(m.id, id, e.target.checked, label(id))} />
+                        Can upload and edit
+                      </label>
+                      <button type="button" className="text-xs font-semibold text-accent-600 hover:underline" onClick={() => remove(id)}>Remove</button>
+                    </li>
+                  );
+                })}
+                {listed.length === 0 && <li className="px-3 py-2 text-xs text-club-900/60">None. They see what their role and team allow.</li>}
+              </ul>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <select className={`${input} min-w-0 flex-1 basis-48`} value={pick} onChange={(e) => { setPick(e.target.value); const f = folderById(e.target.value, folders); setCanEdit(!!f && alreadySees(f)); }} aria-label="Album or folder to give access to">
+                  <option value="">Give access to an album or folder…</option>
+                  {groups.map(([g, test]) => (
+                    <optgroup key={g} label={g}>
+                      {options.filter(test).map((f) => <option key={f.id} value={f.id}>{label(f.id)}{alreadySees(f) ? " (can already see)" : ""}</option>)}
+                    </optgroup>
+                  ))}
+                </select>
+                <label className="flex items-center gap-1.5 text-xs font-medium">
+                  <input type="checkbox" checked={canEdit} onChange={(e) => setCanEdit(e.target.checked)} disabled={!!pick && !!folderById(pick, folders) && alreadySees(folderById(pick, folders)!)} />
+                  Can upload and edit
+                </label>
+                <button type="button" className={btn} disabled={!pick} onClick={add}>Add</button>
+              </div>
+              <p className="mt-2 text-xs text-club-900/60">&quot;Can upload and edit&quot; lets them upload, rename, re-date and delete photos or files there, and change the album&apos;s details.</p>
+            </>
+          )}
         </div>
       </div>
     </section>

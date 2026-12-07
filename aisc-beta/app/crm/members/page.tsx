@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
@@ -90,22 +91,28 @@ function Members() {
               <th className="px-3 py-2">Name</th><th className="px-3 py-2">Username</th><th className="px-3 py-2">Role</th><th className="px-3 py-2">Team</th><th className="px-3 py-2">Status</th>
               {admin && <th className="px-3 py-2">Fees</th>}
               <th className="px-3 py-2">Tags</th>
+              <th className="sticky right-0 w-12 bg-mist px-3 py-2"><span className="sr-only">Edit</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-club-900/10">
             {list.map((m) => (
               <tr key={m.id} className={sel.has(m.id) ? "bg-club-100/50" : ""}>
                 <td className="px-3 py-2"><input type="checkbox" aria-label={`Select ${m.f.firstName}`} checked={sel.has(m.id)} onChange={() => toggle(m.id)} /></td>
-                <td className="px-3 py-2"><MemberLink m={m} />{m.f.paused === "Yes" && <span className="ml-1"><Badge tone="red">Paused</Badge></span>}{m.source === "sample" ? "" : <span className="ml-1 text-xs text-club-700">●</span>}</td>
+                <td className="px-3 py-2"><MemberLink m={m} from="members" />{m.f.paused === "Yes" && <span className="ml-1"><Badge tone="red">Paused</Badge></span>}{m.source === "sample" ? "" : <span className="ml-1 text-xs text-club-700">●</span>}</td>
                 <td className="px-3 py-2 font-mono text-xs text-club-900/70">{m.f.username}</td>
                 <td className="px-3 py-2">{m.f.loginRole}</td>
                 <td className="px-3 py-2">{m.f.team || <span className="text-club-900/40">–</span>}</td>
                 <td className="px-3 py-2"><Badge tone={m.f.status === "Active" ? "green" : "grey"}>{m.f.status || "–"}</Badge></td>
                 {admin && <td className="px-3 py-2">{m.f.feesPaid === "Yes" ? <Badge>Paid</Badge> : m.f.feesPaid === "No" ? <Badge tone="red">Owing</Badge> : ""}</td>}
                 <td className="max-w-[260px] px-3 py-2"><div className="flex flex-wrap gap-1">{splitList(m.f.tags).slice(0, 3).map((t) => <Badge key={t} tone="grey">{t}</Badge>)}{splitList(m.f.tags).length > 3 && <span className="text-xs text-club-900/50">+{splitList(m.f.tags).length - 3}</span>}</div></td>
+                <td className={`sticky right-0 px-2 py-1 text-right ${sel.has(m.id) ? "bg-club-100" : "bg-white"}`}>
+                  <Link href={`/crm/member/?id=${encodeURIComponent(m.id)}&from=members`} aria-label={`Edit ${m.f.firstName} ${m.f.lastName}`} title="Open and edit" className="inline-grid h-9 w-9 place-items-center rounded-full text-club-700 hover:bg-club-100">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+                  </Link>
+                </td>
               </tr>
             ))}
-            {list.length === 0 && <tr><td colSpan={8} className="px-3 py-10 text-center text-club-900/60">No members match those filters.</td></tr>}
+            {list.length === 0 && <tr><td colSpan={9} className="px-3 py-10 text-center text-club-900/60">No members match those filters.</td></tr>}
           </tbody>
         </table>
       </div>

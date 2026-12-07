@@ -13,7 +13,15 @@ export type Folder = {
   area: "club" | "team" | "committee";
   team?: string;
   about: string;
+  // Album details admins (and a team's coach and manager) can set and change.
+  cover?: string; // id of a photo in the album
+  from?: string; // ISO date
+  to?: string; // ISO date, for a date range
+  links?: AlbumLink[];
+  custom?: boolean; // made in the member area rather than built in
+  by?: string;
 };
+export type AlbumLink = { label: string; href: string };
 
 export type ClubFile = {
   id: string;
@@ -45,7 +53,12 @@ export const FOLDERS: Folder[] = [
   { id: "committee-sponsorship", name: "Sponsorship", kind: "docs", area: "committee", about: "Sponsor agreements, proposals and logos." },
   { id: "committee-working", name: "Committee working files", kind: "docs", area: "committee", about: "Event planning, rosters and anything still in draft." },
 ];
-export const folderById = (id: string) => FOLDERS.find((f) => f.id === id);
+export const folderById = (id: string, extra: Folder[] = []) => extra.find((f) => f.id === id) ?? FOLDERS.find((f) => f.id === id);
+
+// Built-in folders with any saved changes applied, plus albums made in the member area.
+export function allFolders(custom: Folder[], meta: Record<string, Partial<Folder>>): Folder[] {
+  return [...FOLDERS.map((f) => (meta[f.id] ? { ...f, ...meta[f.id] } : f)), ...custom];
+}
 
 // ---- Access rules (agreed with the club, 2 Dec 2026) ----
 // All photos: Admin, Associate/Affiliate, Volunteer, Life Member.
@@ -71,13 +84,19 @@ export function canSeeFolder(u: Member | null, f: Folder, all: Member[], grants:
   return myTeams(u, all).includes(f.team!);
 }
 
-export function canUpload(u: Member | null, f: Folder): boolean {
+// editGrants: folders an admin has said this person can upload to and edit.
+export function canUpload(u: Member | null, f: Folder, editGrants: string[] = []): boolean {
   if (!u) return false;
-  if (isAdmin(u)) return true;
+  if (isAdmin(u) || editGrants.includes(f.id)) return true;
   return f.area === "team" && has(u, "Coach", "Manager") && u.f.team === f.team;
 }
-
-export const canDelete = (u: Member | null, file: ClubFile) => !!u && (isAdmin(u) || file.by === u.f.username);
+// Rename, re-date or delete a file, and change an album's details.
+export const canEditFolder = canUpload;
+export const canDelete = (u: Member | null, file: ClubFile, f?: Folder, editGrants: string[] = []) =>
+  !!u && (file.by === u.f.username || (!!f && canEditFolder(u, f, editGrants)) || isAdmin(u));
+// Admins make albums anywhere; coaches and managers make extra albums for their own team.
+export const canMakeAlbum = (u: Member | null, area: "club" | "team", team?: string) =>
+  !!u && (isAdmin(u) || (area === "team" && has(u, "Coach", "Manager") && u.f.team === team));
 
 // ---- Sample content ----
 const hockey = gallery.filter((g) => g.album === "Hockey").map((g) => g.src);
@@ -149,7 +168,7 @@ export function whoCanSee(f: Folder): string {
   return `Admins, associates, volunteers, and the ${f.team} coach, manager, players and parents`;
 }
 export function whoCanUpload(f: Folder): string {
-  return f.area === "team" ? `Admins and the ${f.team} coach and manager` : "Admins";
+  return f.area === "team" ? `Admins, the ${f.team} coach and manager, and anyone an admin allows` : "Admins, and anyone an admin allows";
 }
 
 // Files uploaded during this visit, so they can be downloaded again before the page is closed.

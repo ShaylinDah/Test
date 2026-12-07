@@ -35,8 +35,8 @@ export function Avatar({ m, size = 40 }: { m: Member; size?: number }) {
   );
 }
 
-export function MemberLink({ m }: { m: Member }) {
-  return <Link href={`/crm/member/?id=${encodeURIComponent(m.id)}`} className="font-semibold hover:text-club-700 hover:underline">{fullName(m)}</Link>;
+export function MemberLink({ m, from }: { m: Member; from?: string }) {
+  return <Link href={`/crm/member/?id=${encodeURIComponent(m.id)}${from ? `&from=${from}` : ""}`} className="font-semibold hover:text-club-700 hover:underline">{fullName(m)}</Link>;
 }
 
 // Shows the page only to roles allowed to use it.

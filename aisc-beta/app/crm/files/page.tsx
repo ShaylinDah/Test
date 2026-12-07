@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
 import { isAdmin } from "@/lib/crm/perm";
-import { DOC_TYPES, FOLDERS, canDelete, canSeeFolder, canUpload, fmtSize, folderById, myTeams, sessionBlobs, whoCanSee, whoCanUpload, type ClubFile, type Folder } from "@/lib/crm/files";
+import { DOC_TYPES, canDelete, canSeeFolder, canUpload, fmtSize, folderById, myTeams, sessionBlobs, whoCanSee, whoCanUpload, type ClubFile, type Folder } from "@/lib/crm/files";
 import { Badge, H1, btn, btnLight, card, fmt, input, PreviewNote } from "@/components/crm/ui";
 
 const ICON: Record<string, string> = { PDF: "bg-accent-500", Word: "bg-blue-600", Excel: "bg-club-700", PowerPoint: "bg-orange-600" };
@@ -24,9 +24,9 @@ function download(f: ClubFile) {
 }
 
 function DocRow({ f, showFolder }: { f: ClubFile; showFolder?: boolean }) {
-  const { user, deleteFile, members } = useCrm();
+  const { user, deleteFile, members, folders, myEditGrants } = useCrm();
   const by = members.find((m) => m.f.username === f.by);
-  const folder = folderById(f.folder);
+  const folder = folderById(f.folder, folders);
   return (
     <li className="flex items-center gap-3 py-3">
       <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[10px] font-bold text-white ${ICON[f.type ?? ""] ?? "bg-club-900"}`}>{(f.type ?? "FILE").slice(0, 4).toUpperCase()}</span>
@@ -38,13 +38,13 @@ function DocRow({ f, showFolder }: { f: ClubFile; showFolder?: boolean }) {
         </p>
       </div>
       <button type="button" className="text-sm font-semibold text-club-700 hover:underline" onClick={() => download(f)}>Download</button>
-      {canDelete(user, f) && <button type="button" className="text-sm font-semibold text-accent-600 hover:underline" onClick={() => deleteFile(f.id)}>Delete</button>}
+      {canDelete(user, f, folder, myEditGrants) && <button type="button" className="text-sm font-semibold text-accent-600 hover:underline" onClick={() => deleteFile(f.id)}>Delete</button>}
     </li>
   );
 }
 
 function FolderView({ f }: { f: Folder }) {
-  const { user, files, addFile } = useCrm();
+  const { user, files, addFile, myEditGrants } = useCrm();
   const [err, setErr] = useState<string | null>(null);
   const list = files.filter((x) => x.folder === f.id);
   const onFiles = (fl: FileList) => {
@@ -64,7 +64,7 @@ function FolderView({ f }: { f: Folder }) {
       <Link href="/crm/files/" className="text-sm font-semibold text-club-700 hover:underline">← All folders</Link>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
         <H1 sub={f.about}>{f.area === "team" ? `${f.team}: documents` : f.name}</H1>
-        {canUpload(user, f) && (
+        {canUpload(user, f, myEditGrants) && (
           <label className={`${btn} cursor-pointer`}>
             Upload documents
             <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" className="sr-only" onChange={(e) => { if (e.target.files?.length) onFiles(e.target.files); e.target.value = ""; }} />
@@ -101,13 +101,13 @@ function FolderLink({ f, count, mine }: { f: Folder; count: number; mine?: boole
 }
 
 function Files() {
-  const { user, members, files, myGrants, fileLog } = useCrm();
+  const { user, members, files, myGrants, fileLog, folders } = useCrm();
   const folderId = useSearchParams().get("folder");
   const [q, setQ] = useState("");
   if (!user) return null;
-  const visible = FOLDERS.filter((f) => f.kind === "docs" && canSeeFolder(user, f, members, myGrants));
+  const visible = folders.filter((f) => f.kind === "docs" && canSeeFolder(user, f, members, myGrants));
   if (folderId) {
-    const f = folderById(folderId);
+    const f = folders.find((x) => x.id === folderId);
     if (!f || f.kind !== "docs" || !visible.includes(f)) {
       return <div className={card}><h1 className="text-xl font-bold">Not part of your login</h1><p className="mt-2 text-club-900/70">This folder isn&apos;t shared with your role or team.</p><Link href="/crm/files/" className={`${btnLight} mt-4`}>Back to folders</Link></div>;
     }

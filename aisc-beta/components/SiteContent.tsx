@@ -91,7 +91,7 @@ export function NewsArticleFromQuery() {
 function EventRow({ e, highlight }: { e: SiteEvent; highlight?: boolean }) {
   const d = new Date(e.date + "T12:00:00");
   return (
-    <li className={`flex gap-5 rounded-2xl border p-5 ${highlight ? "border-accent-500 bg-white shadow-md" : "border-club-900/10 bg-white"}`}>
+    <li id={e.id} className={`flex scroll-mt-24 gap-5 rounded-2xl border p-5 ${highlight ? "border-accent-500 bg-white shadow-md" : "border-club-900/10 bg-white"}`}>
       <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-xl text-center leading-none ${highlight ? "bg-accent-500 text-white" : "bg-club-900 text-white"}`}>
         <span>
           <span className="block text-xl font-extrabold [font-family:var(--font-archivo)]">{d.getDate()}</span>

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Suspense } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
 import { rolesOf } from "@/lib/crm/perm";
 import { ToolsButton } from "./Tools";
@@ -51,7 +52,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 [&>*]:min-w-0">
         {!dashboard && (
           <div className="mb-6 flex items-center justify-between gap-3">
-            <Link href="/crm/home/" className="text-sm font-semibold text-club-700 hover:underline">← Dashboard</Link>
+            <Suspense fallback={<Link href="/crm/home/" className="text-sm font-semibold text-club-700 hover:underline">← Dashboard</Link>}><BackLink /></Suspense>
             <ToolsButton />
           </div>
         )}
@@ -64,4 +65,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 // A plain in-page confirm would be friendlier, but this is a demo reset; window.confirm is fine here.
 function confirmReset() {
   return typeof window !== "undefined" && window.confirm("Reset the demo? This clears every change made in this browser.");
+}
+
+// Profiles opened from the Members list go back there; everything else goes back to the dashboard.
+function BackLink() {
+  const fromMembers = useSearchParams().get("from") === "members";
+  return <Link href={fromMembers ? "/crm/members/" : "/crm/home/"} className="text-sm font-semibold text-club-700 hover:underline">{fromMembers ? "← Members" : "← Dashboard"}</Link>;
 }
