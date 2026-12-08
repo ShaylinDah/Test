@@ -263,13 +263,14 @@ function Album({ f }: { f: Folder }) {
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-48">
           {upload && (
-            <label className={`${btn} cursor-pointer`}>
+            <label className={`${btn} cursor-pointer border border-club-900`}>
               {busy ? "Uploading…" : "Upload photos"}
               <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { if (e.target.files?.length) onFiles(e.target.files); e.target.value = ""; }} />
             </label>
           )}
           {list.length > 0 && <button type="button" className={btnLight} disabled={dl.busy} onClick={() => dl.run(list, f.name)}>Download all ({list.length})</button>}
           {editor && <button type="button" className={btnLight} onClick={() => setEditing(true)}>Edit album</button>}
+          {list.length > 0 && !selecting && <button type="button" className={btnLight} onClick={() => setSelecting(true)}>Select photos</button>}
         </div>
       </div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-club-900/60">
@@ -277,7 +278,6 @@ function Album({ f }: { f: Folder }) {
           <span><strong className="text-club-900">Who can see:</strong> {whoCanSee(f)}.</span>
           <span><strong className="text-club-900">Who can upload:</strong> {whoCanUpload(f)}.</span>
         </div>
-        {list.length > 0 && !selecting && <button type="button" className="rounded-full border border-club-900/15 bg-white px-3 py-1.5 text-sm font-semibold text-club-900 hover:border-club-700" onClick={() => setSelecting(true)}>Select photos</button>}
       </div>
       {dl.ui}
       {err && <p role="alert" className="mb-3 text-sm font-medium text-accent-600">{err}</p>}
