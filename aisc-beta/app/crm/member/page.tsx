@@ -86,9 +86,9 @@ function RolesPanel({ m }: { m: Member }) {
 
   const ended = allRolesOf(m).filter((r) => !working.includes(r));
   return (
-    <section className={`${card} mb-4`} aria-labelledby="roles-h">
+    <div role="group" aria-labelledby="roles-h" data-panel="roles">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="roles-h" className="font-bold">Roles</h2>
+        <p id="roles-h" className="text-sm font-semibold">Roles</p>
         {!open && <button type="button" className={btnLight} onClick={begin}>Change roles</button>}
       </div>
       {!open ? (
@@ -139,7 +139,7 @@ function RolesPanel({ m }: { m: Member }) {
           <p className="mt-2 text-xs text-club-900/60">When a role ends, it drops off by itself and its access goes with it. Every change is saved in History with who made it.</p>
         </>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -176,7 +176,8 @@ function AccessPanel({ m }: { m: Member }) {
   return (
     <section className={`${card} mb-4`}>
       <h2 className="font-bold">Account and access</h2>
-      <div className="mt-3 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
+      <div className="mt-3 border-b border-club-900/10 pb-4"><RolesPanel m={m} /></div>
+      <div className="mt-4 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <div>
           <p className="text-sm font-semibold">Sign-in</p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -298,7 +299,7 @@ function Profile() {
 
       {tab === "details" && (
         <>
-          {rel === "admin" && <><RolesPanel m={m} /><AccessPanel m={m} /></>}
+          {rel === "admin" && <AccessPanel m={m} />}
           {editable.length > 0 && (
             <div className="mb-4 flex flex-wrap items-center gap-2">
               {editing ? (
