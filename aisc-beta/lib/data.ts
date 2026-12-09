@@ -246,6 +246,9 @@ export const keyDates = [
   { date: "17 Apr 2027", label: "Senior competition round 1" },
 ];
 
+/** Where Join AISC sign-ups are emailed. AISC chooses the final address; change it here and in Netlify's form notification. */
+export const JOIN_EMAIL = "info@aisc.org.nz";
+
 export const HOCKEY_PLAYHQ = "https://www.playhq.com/hockey-new-zealand/org/auckland-indian-sports-club/2a844264";
 export const PLAYHQ_URL = HOCKEY_PLAYHQ;
 

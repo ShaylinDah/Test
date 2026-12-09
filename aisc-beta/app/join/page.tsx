@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import RegisterPicker from "@/components/RegisterPicker";
+import JoinChooser from "@/components/JoinChooser";
 import { PageHero, SectionTitle, SampleTag } from "@/components/ui";
 import { fees, keyDates, ASSOCIATE_FEE } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Join AISC" };
 
 const faqs = [
-  { q: "Do I need a PlayHQ account?", a: "Yes. Hockey New Zealand runs registrations through PlayHQ. If you've played anywhere in NZ in recent seasons, you probably already have one. Otherwise it takes two minutes to create." },
+  { q: "Do I need a PlayHQ account?", a: "Yes, for hockey and cricket. Hockey New Zealand and NZ Cricket run registrations through PlayHQ. After you send your answers, the club will reply with the right PlayHQ link. If you've played in NZ in recent seasons, you probably already have an account." },
   { q: "I've never played. Can I still join?", a: "Absolutely. Come to a have-a-go day or a pre-season training, borrow a stick, and we'll find the right team for you." },
   { q: "What gear do I need?", a: "A stick, shin pads and a mouthguard. Juniors can borrow sticks. Club playing uniform is ordered through our uniform supplier." },
   { q: "Can I pay fees in instalments?", a: "Yes. Talk to the treasurer before the early-bird date and we'll set up a plan. We never want cost to stop someone playing." },
@@ -16,10 +16,10 @@ const faqs = [
 export default function Join() {
   return (
     <>
-      <PageHero eyebrow="2027 season" title="Join AISC in three quick questions" intro="Tell us what and where you want to play, and we'll send you straight to the right PlayHQ registration form. No hunting through menus." />
+      <PageHero eyebrow="2027 season" title="Join AISC in five quick steps" intro="Tell us what, where and how you like to play, then send your answers to the club. We'll reply with everything you need to get started." />
 
       <section className="relative z-10 mx-auto -mt-10 max-w-4xl px-4 sm:px-6">
-        <RegisterPicker />
+        <JoinChooser />
       </section>
 
       <section id="fees" className="mx-auto mt-20 grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
