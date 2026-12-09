@@ -1,8 +1,21 @@
 import { FIELDS, splitList, type Field, type Role } from "./schema";
 import type { Member } from "./types";
 
-export function rolesOf(m: Member): string[] {
+// Role end dates are kept as "Role=YYYY-MM-DD" pairs in the "Role end dates" field.
+// A role works up to (not including) its end date, then drops off by itself.
+export const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+export function roleEnds(m: Member): Record<string, string> {
+  return Object.fromEntries(splitList(m.f.roleEnds).map((p) => p.split("=").map((s) => s.trim())).filter((p) => p.length === 2 && p[0] && p[1]));
+}
+export const roleEndsText = (ends: Record<string, string>) => Object.entries(ends).map(([r, d]) => `${r}=${d}`).join(", ");
+/** Every role the person holds, including ended ones. */
+export function allRolesOf(m: Member): string[] {
   return Array.from(new Set([m.f.loginRole, ...splitList(m.f.otherRoles)].filter(Boolean)));
+}
+/** The roles that are working today (ended roles left out). */
+export function rolesOf(m: Member): string[] {
+  const ends = roleEnds(m), t = todayISO();
+  return allRolesOf(m).filter((r) => !ends[r] || ends[r] > t);
 }
 export const has = (u: Member | null, ...r: Role[]) => !!u && rolesOf(u).some((x) => (r as string[]).includes(x));
 export const isAdmin = (u: Member | null) => has(u, "Admin");

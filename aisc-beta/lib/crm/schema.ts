@@ -40,6 +40,7 @@ export const FIELDS: Field[] = [
   F("Login", "password", "Password", "admin"),
   F("Login", "loginRole", "Login role", "all", { list: "Roles" }),
   F("Login", "otherRoles", "Other roles", "all", { kind: "multi" }),
+  F("Login", "roleEnds", "Role end dates", "admin"),
   F("Login", "paused", "Account paused", "admin", { list: "YesNo" }),
   F("Profile", "preferredName", "Preferred name", "all", { selfEdit: true }),
   F("Profile", "dob", "Date of birth", "care", { kind: "date" }),

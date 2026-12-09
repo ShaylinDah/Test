@@ -1,5 +1,6 @@
 export const CAN = [
   ["Sign in with your own role", "Admin, Coach, Manager, Player, Parent, Volunteer, Life Member and Associate each see a different dashboard and only the information that role is allowed to see."],
+  ["Roles that fit the job", "Admins can give anyone several roles at once, such as Player and Coach, and set any role to end after a day, a week, or up to a year. When it ends, the access goes with it."],
   ["Find anyone in seconds", "Search members and filter by team, role, status, season, fees and tags. Tag one person or a whole selection at once."],
   ["See a full member profile", "Every person has one record with a lifetime ID (their username) and a history timeline: seasons, teams, fees, uniforms, attendance and changes."],
   ["Clean up duplicates", "The system spots likely duplicate records and lets you merge them in one click, keeping all the history."],

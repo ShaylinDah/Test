@@ -3,13 +3,145 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
-import { canEditField, canSeeField, isAdmin, relation, rolesOf } from "@/lib/crm/perm";
-import { FIELDS, FIELD_GROUPS, LISTS, splitList } from "@/lib/crm/schema";
+import { allRolesOf, canEditField, canSeeField, isAdmin, relation, roleEnds, roleEndsText, rolesOf, todayISO } from "@/lib/crm/perm";
+import { FIELDS, FIELD_GROUPS, LISTS, ROLES, splitList } from "@/lib/crm/schema";
 import { attendance } from "@/lib/crm/util";
 import { Avatar, Badge, btn, btnLight, card, fmt, fullName, input, PreviewNote } from "@/components/crm/ui";
 import { canSeeFolder, folderById, type Folder } from "@/lib/crm/files";
 import type { Member } from "@/lib/crm/types";
 import MemberCard from "@/components/crm/MemberCard";
+
+// How long a role lasts, counted from today.
+const DURATIONS: { key: string; label: string; days?: number; months?: number }[] = [
+  { key: "none", label: "No end date" },
+  { key: "1d", label: "1 day", days: 1 },
+  { key: "1w", label: "1 week", days: 7 },
+  { key: "1m", label: "1 month", months: 1 },
+  { key: "3m", label: "3 months", months: 3 },
+  { key: "6m", label: "6 months", months: 6 },
+  { key: "1y", label: "1 year", months: 12 },
+];
+function endFrom(key: string): string {
+  const d = DURATIONS.find((x) => x.key === key);
+  if (!d || (!d.days && !d.months)) return "";
+  const t = new Date();
+  if (d.days) t.setDate(t.getDate() + d.days);
+  if (d.months) t.setMonth(t.getMonth() + d.months);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+}
+const KEEP = "keep";
+
+function RolesPanel({ m }: { m: Member }) {
+  const { user, members, update } = useCrm();
+  const self = user?.id === m.id;
+  const startEnds = roleEnds(m);
+  const today = todayISO();
+  const working = rolesOf(m);
+  const [open, setOpen] = useState(false);
+  const [on, setOn] = useState<string[]>(working);
+  const [len, setLen] = useState<Record<string, string>>({});
+  const [msg, setMsg] = useState("");
+  useEffect(() => { setOpen(false); setMsg(""); }, [m.id]);
+
+  const begin = () => {
+    setOn(rolesOf(m));
+    setLen(Object.fromEntries(ROLES.map((r) => [r, startEnds[r] && startEnds[r] > today ? KEEP : "none"])));
+    setMsg(""); setOpen(true);
+  };
+  const lockedAdmin = (r: string) => self && r === "Admin";
+
+  const save = () => {
+    if (!on.length) { setMsg("Tick at least one role."); return; }
+    const ends: Record<string, string> = {};
+    for (const r of on) {
+      const l = len[r] ?? "none";
+      const e = l === KEEP ? startEnds[r] : endFrom(l);
+      if (e) ends[r] = e;
+    }
+    // The club must always keep at least one admin with no end date.
+    const otherForever = members.some((x) => x.id !== m.id && x.f.paused !== "Yes" && rolesOf(x).includes("Admin") && !roleEnds(x).Admin);
+    if (!otherForever && !(on.includes("Admin") && !ends.Admin)) {
+      setMsg("The club needs at least one admin with no end date. Make someone else a permanent admin first.");
+      return;
+    }
+    const before = rolesOf(m);
+    const main = on.includes(m.f.loginRole) ? m.f.loginRole : (ROLES.find((r) => on.includes(r)) ?? on[0]);
+    const nice = (d: string) => fmt(d, { day: "numeric", month: "short", year: "numeric" });
+    const changes: string[] = [];
+    for (const r of on) {
+      const was = before.includes(r);
+      const endTxt = ends[r] ? ` until ${nice(ends[r])}` : "";
+      if (!was) changes.push(`added ${r}${endTxt}`);
+      else if ((startEnds[r] ?? "") !== (ends[r] ?? "")) changes.push(`${r} ${ends[r] ? `now ends ${nice(ends[r])}` : "now has no end date"}`);
+    }
+    for (const r of before) if (!on.includes(r)) changes.push(`removed ${r}`);
+    if (!changes.length) { setOpen(false); return; }
+    update(m.id, {
+      loginRole: main,
+      otherRoles: on.filter((r) => r !== main).join(", "),
+      roleEnds: roleEndsText(ends),
+    }, `Roles changed: ${changes.join(", ")}`);
+    setOpen(false);
+  };
+
+  const ended = allRolesOf(m).filter((r) => !working.includes(r));
+  return (
+    <section className={`${card} mb-4`} aria-labelledby="roles-h">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="roles-h" className="font-bold">Roles</h2>
+        {!open && <button type="button" className={btnLight} onClick={begin}>Change roles</button>}
+      </div>
+      {!open ? (
+        <>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {working.map((r) => (
+              <li key={r} className="flex flex-wrap items-center gap-2">
+                <Badge tone={r === "Life Member" ? "gold" : "green"}>{r}</Badge>
+                <span className="text-club-900/60">{startEnds[r] ? `Ends ${fmt(startEnds[r], { day: "numeric", month: "short", year: "numeric" })}` : "No end date"}</span>
+              </li>
+            ))}
+            {working.length === 0 && <li className="text-club-900/60">No working roles. This person can sign in but sees very little.</li>}
+          </ul>
+          {ended.length > 0 && <p className="mt-2 text-xs text-club-900/50">Ended: {ended.map((r) => `${r} (${fmt(startEnds[r], { day: "numeric", month: "short", year: "numeric" })})`).join(", ")}</p>}
+          <p className="mt-2 text-xs text-club-900/60">A person can hold several roles. They get everything each role allows.</p>
+        </>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-club-900/60">Tick every role this person should have, and choose how long each one lasts.</p>
+          <ul className="mt-3 divide-y divide-club-900/10">
+            {ROLES.map((r) => {
+              const ticked = on.includes(r);
+              const lock = lockedAdmin(r) && ticked;
+              return (
+                <li key={r} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2" data-role={r}>
+                  <label className="flex min-w-[13rem] flex-1 items-center gap-2 text-sm font-semibold">
+                    <input type="checkbox" className="h-4 w-4 accent-club-700" checked={ticked} disabled={lock}
+                      onChange={() => setOn(ticked ? on.filter((x) => x !== r) : [...on, r])} />
+                    {r}
+                  </label>
+                  {ticked && (
+                    <select className={`${input} !mt-0 !w-full sm:!w-56`} aria-label={`How long ${r} lasts`} disabled={lock}
+                      value={lock ? "none" : (len[r] ?? "none")} onChange={(e) => setLen({ ...len, [r]: e.target.value })}>
+                      {startEnds[r] && startEnds[r] > today && <option value={KEEP}>Keep: ends {fmt(startEnds[r], { day: "numeric", month: "short", year: "numeric" })}</option>}
+                      {DURATIONS.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}
+                    </select>
+                  )}
+                  {lock && <span className="w-full text-xs text-club-900/60">You can&apos;t remove or end your own admin role. Another admin can.</span>}
+                </li>
+              );
+            })}
+          </ul>
+          {msg && <p className="mt-2 text-sm font-semibold text-accent-600" role="alert">{msg}</p>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className={btn} onClick={save}>Save roles</button>
+            <button type="button" className={btnLight} onClick={() => setOpen(false)}>Cancel</button>
+          </div>
+          <p className="mt-2 text-xs text-club-900/60">When a role ends, it drops off by itself and its access goes with it. Every change is saved in History with who made it.</p>
+        </>
+      )}
+    </section>
+  );
+}
 
 function AccessPanel({ m }: { m: Member }) {
   const { user, members, grants, editGrants, folders, setGrant, setEditGrant, setPaused } = useCrm();
@@ -123,7 +255,8 @@ function Profile() {
     );
   }
 
-  const editable = FIELDS.filter((f) => canSeeField(rel, f) && canEditField(rel, f) && f.key !== "password");
+  const ROLE_KEYS = ["loginRole", "otherRoles", "roleEnds"];
+  const editable = FIELDS.filter((f) => canSeeField(rel, f) && canEditField(rel, f) && f.key !== "password" && !ROLE_KEYS.includes(f.key));
   const a = attendance(m, sessions);
   const gear = issues.filter((i) => i.memberId === m.id);
 
@@ -165,7 +298,7 @@ function Profile() {
 
       {tab === "details" && (
         <>
-          {rel === "admin" && <AccessPanel m={m} />}
+          {rel === "admin" && <><RolesPanel m={m} /><AccessPanel m={m} /></>}
           {editable.length > 0 && (
             <div className="mb-4 flex flex-wrap items-center gap-2">
               {editing ? (
@@ -181,7 +314,7 @@ function Profile() {
           )}
           <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
             {FIELD_GROUPS.map((g) => {
-              const fields = FIELDS.filter((f) => f.group === g && canSeeField(rel, f) && f.key !== "password");
+              const fields = FIELDS.filter((f) => f.group === g && canSeeField(rel, f) && f.key !== "password" && f.key !== "roleEnds");
               if (!fields.length) return null;
               return (
                 <section key={g} className={card}>
