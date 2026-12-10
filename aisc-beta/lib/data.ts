@@ -266,3 +266,6 @@ export function teamBySlug(slug: string) {
 export function fmtDate(iso: string, opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }) {
   return new Date(iso + "T12:00:00").toLocaleDateString("en-NZ", opts);
 }
+
+// Older news posts shown in full on this site (filled from the current club site's posts).
+export const olderPosts: Post[] = [];

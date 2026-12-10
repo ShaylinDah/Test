@@ -3,11 +3,45 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { fmtDate } from "@/lib/data";
+import { fmtDate, olderPosts } from "@/lib/data";
 import { photos } from "@/lib/media";
 import { postHref, useSiteContent, type SiteEvent } from "@/lib/site-content";
 import { SectionTitle } from "@/components/ui";
 import Photo from "@/components/Photo";
+
+// Paragraphs use a light format: "## Heading", "- item" lines, "![](picture)" and [text](link).
+function Inline({ text }: { text: string }) {
+  const parts: React.ReactNode[] = [];
+  const re = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s)]+)|([\w.+-]+@[\w-]+\.[\w.]+)/g;
+  let last = 0, m: RegExpExecArray | null, i = 0;
+  const a = "font-semibold text-accent-600 underline-offset-2 hover:underline break-all";
+  while ((m = re.exec(text))) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    if (m[1]) parts.push(<a key={i++} href={m[2]} target="_blank" rel="noopener noreferrer" className={a}>{m[1]}</a>);
+    else if (m[3]) parts.push(<a key={i++} href={m[3].replace(/[.,]$/, "")} target="_blank" rel="noopener noreferrer" className={a}>{m[3].replace(/[.,]$/, "")}</a>);
+    else parts.push(<a key={i++} href={`mailto:${m[4].replace(/\.$/, "")}`} className={a}>{m[4]}</a>);
+    last = m.index + m[0].length;
+  }
+  parts.push(text.slice(last));
+  return <>{parts}</>;
+}
+
+export function RichBody({ body }: { body: string[] }) {
+  return (
+    <>
+      {body.map((para, i) => {
+        const img = para.match(/^!\[[^\]]*\]\((\S+)\)$/);
+        if (img) return <Photo key={i} src={img[1]} alt="" className="w-full rounded-2xl" />;
+        if (para.startsWith("## ")) return <h2 key={i} className="pt-4 text-2xl font-extrabold tracking-tight text-club-900 [font-family:var(--font-archivo)]">{para.slice(3)}</h2>;
+        const lines = para.split("\n");
+        if (lines.every((l) => l.startsWith("- "))) {
+          return <ul key={i} className="list-disc space-y-1 pl-6">{lines.map((l, j) => <li key={j} className="break-words"><Inline text={l.slice(2)} /></li>)}</ul>;
+        }
+        return <p key={i} className="whitespace-pre-line break-words"><Inline text={para} /></p>;
+      })}
+    </>
+  );
+}
 
 const byNewest = <T extends { date: string }>(a: T, b: T) => b.date.localeCompare(a.date);
 
@@ -48,7 +82,7 @@ export function LatestNews() {
 
 export function NewsArticle({ slug }: { slug: string }) {
   const { posts } = useSiteContent();
-  const p = posts.find((x) => x.slug === slug);
+  const p = posts.find((x) => x.slug === slug) ?? olderPosts.find((x) => x.slug === slug);
   if (!p) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
@@ -69,11 +103,11 @@ export function NewsArticle({ slug }: { slug: string }) {
         </div>
       </header>
       <div className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-lg leading-relaxed text-club-900/85 sm:px-6">
-        {p.image && <Photo src={p.image} alt="" className="w-full rounded-2xl" />}
-        {p.body.map((para, i) => <p key={i} className="whitespace-pre-line break-words">{para}</p>)}
+        {p.image && !p.body.some((b) => b.includes(p.image!.split("?")[0].split("/").pop()!)) && <Photo src={p.image} alt="" className="w-full rounded-2xl" />}
+        <RichBody body={p.body} />
         {p.source && (
           <p className="pt-4 text-base">
-            <a href={p.source} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-600 hover:underline">Read the full post, with attachments ↗</a>
+            <a href={p.source} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-600 hover:underline">See the original post on the current club site ↗</a>
           </p>
         )}
       </div>
