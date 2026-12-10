@@ -7,18 +7,20 @@ import Logo from "./Logo";
 import { HOCKEY_PLAYHQ, CRICKET_PLAYHQ } from "@/lib/data";
 
 // Desktop shows the main items; the mobile menu shows everything.
+// Order (user, 10 Dec 2026): Join AISC, Draw and results, News, Events, Member login, then the rest.
 const nav = [
-  { href: "/hockey/", label: "Hockey", main: true },
-  { href: "/cricket-netball/", label: "Cricket & netball", main: true },
-  { href: "/draw/", label: "Draw", main: true },
+  { href: "/join/", label: "Join AISC", main: false },
+  { href: "/draw/", label: "Draw and results", main: true },
   { href: "/news/", label: "News", main: true },
   { href: "/events/", label: "Events", main: true },
+  { href: "/hockey/", label: "Hockey", main: true },
+  { href: "/cricket-netball/", label: "Cricket & netball", main: true },
   { href: "/club/", label: "Our club", main: true },
   { href: "/contact/", label: "Contact", main: true },
-  { href: "/join/", label: "Join AISC", main: false },
   { href: "/gallery/", label: "Gallery", main: false },
   { href: "/sponsors/", label: "Sponsors", main: false },
 ];
+const FIRST = 4; // Join AISC, Draw and results, News, Events come before Member login in the phone menu.
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -86,24 +88,23 @@ export default function Header() {
       </div>
       {open && (
         <nav id="mobile-nav" className="xl:hidden border-t border-white/10 px-4 pb-4" aria-label="Mobile">
-          {nav.map((n) => (
+          {nav.slice(0, FIRST).map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="block rounded-md px-2 py-3 text-base font-medium hover:bg-white/10">
               {n.label}
             </Link>
           ))}
-          {user ? (
-            <>
-              <Link href="/crm/home/" onClick={() => setOpen(false)} className="mt-2 block rounded-md px-2 py-3 font-semibold text-white">
-                My dashboard
-              </Link>
-              <button type="button" onClick={signOut} className="block w-full rounded-md px-2 py-3 text-left font-semibold text-white">
-                Sign out
-              </button>
-            </>
-          ) : (
-            <Link href="/crm/" onClick={() => setOpen(false)} className="mt-2 block rounded-md px-2 py-3 font-semibold text-white">
-              Member login
+          <Link href={user ? "/crm/home/" : "/crm/"} onClick={() => setOpen(false)} className="block rounded-md px-2 py-3 text-base font-semibold hover:bg-white/10">
+            {user ? "My dashboard" : "Member login"}
+          </Link>
+          {nav.slice(FIRST).map((n) => (
+            <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="block rounded-md px-2 py-3 text-base font-medium hover:bg-white/10">
+              {n.label}
             </Link>
+          ))}
+          {user && (
+            <button type="button" onClick={signOut} className="mt-2 block w-full rounded-md px-2 py-3 text-left font-semibold text-white">
+              Sign out
+            </button>
           )}
           <a href={HOCKEY_PLAYHQ} target="_blank" rel="noopener noreferrer" className="block rounded-md px-2 py-3 font-semibold text-white">
             Hockey on PlayHQ ↗
