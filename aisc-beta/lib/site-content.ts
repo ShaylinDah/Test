@@ -8,7 +8,8 @@ import { posts as basePosts, events as baseEvents, type ClubEvent, type Post } f
 export type SiteEvent = ClubEvent & { id: string };
 export type Content = { posts: Post[]; events: SiteEvent[] };
 
-const KEY = "aisc-site-content-v1";
+// v2: posts now carry their full text, so older saved copies (with summaries) are left behind.
+const KEY = "aisc-site-content-v2";
 export const BASE_SLUGS = new Set(basePosts.map((p) => p.slug));
 const defaults: Content = { posts: basePosts, events: baseEvents.map((e, i) => ({ ...e, id: `ev-${i}` })) };
 

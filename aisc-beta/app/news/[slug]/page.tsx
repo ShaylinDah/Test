@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { posts } from "@/lib/data";
+import { olderPosts, posts as newest } from "@/lib/data";
+
+const posts = [...newest, ...olderPosts];
 import { NewsArticle } from "@/components/SiteContent";
 
 export function generateStaticParams() {

@@ -1,3 +1,4 @@
+import newsFull from "./news-full.json";
 // SAMPLE DATA for the beta preview.
 // In the real build, teams/fees/news come from the CMS and fixtures,
 // results and ladders come from the PlayHQ API.
@@ -166,6 +167,15 @@ export const posts: Post[] = [
   },
 ];
 
+// Full text of each post, copied from the current club site (lib/news-raw.json, turned into
+// paragraphs by scripts/news-to-body.py). Paragraph format: "## Heading", "- item", "![](picture)", [text](link).
+const fullText = newsFull as Record<string, { title: string; date: string; body: string[] }>;
+const sourceSlug = (url?: string) => url?.replace(/\/$/, "").split("/").pop() ?? "";
+for (const p of posts) {
+  const full = fullText[sourceSlug(p.source)];
+  if (full?.body.length) p.body = full.body;
+}
+
 export const olderNews = [
   { title: "Special General Meeting 2026", date: "2026-02-10", url: "https://www.aisc.org.nz/news-feed/special-general-meeting-2026" },
   { title: "2025 Annual General Meeting Notice", date: "2025-11-20", url: "https://www.aisc.org.nz/news-feed/2025-annual-general-meeting-notice" },
@@ -181,6 +191,27 @@ export const olderNews = [
   { title: "Annual General Meeting (AGM)", date: "2024-11-09", url: "https://www.aisc.org.nz/news-feed/annual-general-meeting-agm" },
   { title: "Junior Prizegiving 2024", date: "2024-09-06", url: "https://www.aisc.org.nz/news-feed/junior-prizegiving-2024" },
 ];
+
+// Older posts get pages of their own on this site, with the full text.
+const cleanSlug: Record<string, string> = { "9h2hgnnk90g819iunvv7kn0lz2tfeg": "june-2025-newsletter" };
+const firstText = (body: string[]) => {
+  const t = body.find((b) => !b.startsWith("## ") && !b.startsWith("![") && !b.startsWith("- ") && b.length > 40) ?? "";
+  const plain = t.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\s+/g, " ").trim();
+  return plain.length > 170 ? plain.slice(0, plain.lastIndexOf(" ", 165)) + "…" : plain;
+};
+export const olderPosts: Post[] = olderNews.map((n) => {
+  const key = sourceSlug(n.url);
+  const body = fullText[key]?.body ?? [];
+  return {
+    slug: cleanSlug[key] ?? key,
+    title: n.title,
+    date: n.date,
+    category: /newsletter|report/i.test(n.title) ? "Newsletter" : "Notice",
+    excerpt: firstText(body),
+    body: body.length ? body : ["The full post is on the current club site."],
+    source: n.url,
+  };
+});
 
 export type ClubEvent = { title: string; date: string; when: string; venue: string; note?: string; upcoming?: boolean };
 
@@ -266,6 +297,3 @@ export function teamBySlug(slug: string) {
 export function fmtDate(iso: string, opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }) {
   return new Date(iso + "T12:00:00").toLocaleDateString("en-NZ", opts);
 }
-
-// Older news posts shown in full on this site (filled from the current club site's posts).
-export const olderPosts: Post[] = [];
