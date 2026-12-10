@@ -14,7 +14,7 @@ function Inline({ text }: { text: string }) {
   const parts: React.ReactNode[] = [];
   const re = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s)]+)|([\w.+-]+@[\w-]+\.[\w.]+)/g;
   let last = 0, m: RegExpExecArray | null, i = 0;
-  const a = "font-semibold text-accent-600 underline-offset-2 hover:underline break-all";
+  const a = "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 break-words";
   while ((m = re.exec(text))) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     if (m[1]) parts.push(<a key={i++} href={m[2]} target="_blank" rel="noopener noreferrer" className={a}>{m[1]}</a>);

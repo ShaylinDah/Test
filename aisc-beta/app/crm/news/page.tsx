@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { fmtDate, type Post } from "@/lib/data";
 import { postHref, saveContent, slugify, todayIso, useSiteContent, type SiteEvent } from "@/lib/site-content";
 import { shrinkPhoto } from "@/lib/crm/files";
+import BodyEditor from "@/components/crm/BodyEditor";
 import { Badge, Gate, H1, btn, btnLight, btnRed, card, input, PreviewNote } from "@/components/crm/ui";
 
 const CATEGORIES = ["Club news", "Hockey", "Events", "Newsletter", "Governance"];
@@ -63,7 +64,7 @@ function PostForm({ draft, onDone }: { draft: PostDraft; onDone: (msg?: string) 
         <div><label className={label} htmlFor="p-date">Date</label><input id="p-date" type="date" className={input} value={d.date} onChange={(e) => set("date", e.target.value)} /></div>
         <div><label className={label} htmlFor="p-cat">Category</label><select id="p-cat" className={input} value={d.category} onChange={(e) => set("category", e.target.value)}>{[...new Set([...CATEGORIES, d.category])].map((c) => <option key={c}>{c}</option>)}</select></div>
         <div className="sm:col-span-2"><label className={label} htmlFor="p-ex">Short summary <span className="font-normal text-club-900/50">(shows on the news list)</span></label><textarea id="p-ex" rows={2} className={input} value={d.excerpt} onChange={(e) => set("excerpt", e.target.value)} /></div>
-        <div className="sm:col-span-2"><label className={label} htmlFor="p-body">Full story <span className="font-normal text-club-900/50">(leave a blank line between paragraphs. Start a line with ## for a heading or - for a list. Pictures show as ![](link) and links as [text](link))</span></label><textarea id="p-body" rows={7} className={input} value={d.body} onChange={(e) => set("body", e.target.value)} /></div>
+        <div className="sm:col-span-2"><label className={label} htmlFor="p-body">Full story <span className="font-normal text-club-900/50">(leave a blank line between paragraphs. To add a link, highlight the words and press Link)</span></label><BodyEditor id="p-body" value={d.body} onChange={(v) => set("body", v)} /></div>
         <div className="sm:col-span-2"><label className={label} htmlFor="p-src">Link for more <span className="font-normal text-club-900/50">(optional, for example a newsletter PDF)</span></label><input id="p-src" type="url" className={input} placeholder="https://" value={d.source} onChange={(e) => set("source", e.target.value)} /></div>
         <div className="sm:col-span-2">
           <p className={label}>Photo <span className="font-normal text-club-900/50">(optional)</span></p>
