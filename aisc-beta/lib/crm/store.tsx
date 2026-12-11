@@ -9,7 +9,7 @@ import { allFolders, sampleFiles, type ClubFile, type FileLog, type Folder } fro
 const KEY = "aisc-crm-preview-v1";
 const USER_KEY = "aisc-crm-preview-user";
 // Changes whenever the member sheet is re-imported or the sample members change.
-const DATA_VERSION = `files-v2|${sheet.importedAt}|${sheet.accounts.length}|${sampleMembers.length}|${sampleFiles.length}`;
+const DATA_VERSION = `dash-v1|${sheet.importedAt}|${sheet.accounts.length}|${sampleMembers.length}|${sampleFiles.length}`;
 
 type Data = { members: Member[]; sessions: Session[]; issues: Issue[]; outbox: Message[]; accounts: Account[]; extraTags: string[]; files: ClubFile[]; fileLog: FileLog[]; grants: Record<string, string[]>; editGrants: Record<string, string[]>; customFolders: Folder[]; folderMeta: Record<string, Partial<Folder>> };
 

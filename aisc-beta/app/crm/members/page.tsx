@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
 import { canSeeMember, isAdmin, rolesOf, relation, visibleFields } from "@/lib/crm/perm";
@@ -11,9 +11,10 @@ import { Badge, Gate, H1, MemberLink, btn, btnLight, input, PreviewNote } from "
 function Members() {
   const { user, members, update, extraTags, addTag } = useCrm();
   const q0 = useSearchParams();
-  const [q, setQ] = useState("");
-  const [team, setTeam] = useState("");
-  const [role, setRole] = useState("");
+  const [q, setQ] = useState(q0.get("q") ?? "");
+  useEffect(() => { const v = q0.get("q"); if (v !== null) setQ(v); }, [q0]);
+  const [team, setTeam] = useState(q0.get("team") ?? "");
+  const [role, setRole] = useState(q0.get("role") ?? "");
   const [status, setStatus] = useState("");
   const [tag, setTag] = useState(q0.get("tag") ?? "");
   const [fees, setFees] = useState(q0.get("fees") ?? "");
