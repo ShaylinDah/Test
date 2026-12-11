@@ -41,7 +41,7 @@ function Builder() {
   return (
     <>
       <H1 sub={admin ? "Drag players between teams, or use the Move menu on a phone. Every move is saved to the player's history." : "Drag players into or out of your team. Only the committee can move players between other teams."}>Team Builder</H1>
-      <div className="flex gap-3 overflow-x-auto pb-4">
+      <div className="thin-scroll-light flex gap-3 overflow-x-auto pb-4">
         {cols.map((c) => {
           const list = inCol(c);
           const gks = list.filter((m) => m.f.position === "Goalkeeper").length;

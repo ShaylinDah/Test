@@ -84,7 +84,7 @@ function Members() {
         </div>
       )}
 
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-club-900/10 bg-white">
+      <div className="thin-scroll-light mt-3 overflow-x-auto rounded-2xl border border-club-900/10 bg-white">
         <table className="w-full min-w-[720px] text-sm">
           <thead className="bg-mist text-left text-xs uppercase tracking-wide text-club-900/60">
             <tr>

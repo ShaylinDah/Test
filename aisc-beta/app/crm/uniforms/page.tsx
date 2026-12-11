@@ -33,7 +33,7 @@ function Uniforms() {
             <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={onlyOut} onChange={(e) => setOnlyOut(e.target.checked)} /> Only items not yet returned</label>
             <button type="button" className={`${btnLight} ml-auto`} onClick={() => downloadTable("Uniforms", ["Member", "Username", "Team", "Item", "Size", "Issued", "Returned"], shown.map((i) => { const m = byId.get(i.memberId); return [m ? fullName(m) : i.memberId, m?.f.username ?? "", m?.f.team ?? "", i.item, i.size, i.date, i.returned ? "Yes" : "No"]; }), "AISC-uniforms")}>Export to Excel</button>
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-club-900/10 bg-white">
+          <div className="thin-scroll-light overflow-x-auto rounded-2xl border border-club-900/10 bg-white">
             <table className="w-full min-w-[560px] text-sm">
               <thead className="bg-mist text-left text-xs uppercase tracking-wide text-club-900/60"><tr><th className="px-3 py-2">Member</th><th className="px-3 py-2">Item</th><th className="px-3 py-2">Size</th><th className="px-3 py-2">Issued</th><th className="px-3 py-2">Returned</th></tr></thead>
               <tbody className="divide-y divide-club-900/10">

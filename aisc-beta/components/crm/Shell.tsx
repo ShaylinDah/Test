@@ -71,10 +71,13 @@ function Frame({ children }: { children: React.ReactNode }) {
   const fromMembers = params.get("from") === "members";
 
   return (
-    <div className="bg-mist lg:flex">
-      <aside className="hidden w-64 shrink-0 bg-club-950 text-white lg:sticky lg:top-[var(--hdr,74px)] lg:block lg:h-[calc(100vh-var(--hdr,74px))]" aria-label="Member area menu">
-        <SideNav items={items} isActive={isActive} />
-      </aside>
+    // -mb-24 cancels the footer's top margin, so the member area runs straight into the footer with no white gap.
+    <div className="-mb-24 min-h-[calc(100vh-var(--hdr,74px))] bg-mist lg:flex">
+      <div className="hidden w-64 shrink-0 bg-club-950 lg:block">
+        <aside className="sticky top-[var(--hdr,74px)] h-[calc(100vh-var(--hdr,74px))] text-white" aria-label="Member area menu">
+          <SideNav items={items} isActive={isActive} />
+        </aside>
+      </div>
 
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Member area menu">
@@ -119,7 +122,7 @@ function SideNav({ items, isActive, autoFocus }: { items: Item[]; isActive: (h: 
           <span className="block text-xs text-white/55">Auckland Indian Sports Club</span>
         </span>
       </div>
-      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Member tools">
+      <nav className="thin-scroll flex-1 overflow-y-auto px-3 py-4" aria-label="Member tools">
         <ul className="space-y-0.5">
           {items.map((t, i) => {
             const on = isActive(t.href);

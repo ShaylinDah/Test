@@ -55,7 +55,7 @@ export default function Home() {
           <p className="mt-1 text-club-900/60">{active ? blurb[active.slug] : "Your login doesn't have a role yet. Ask a club admin to add one."}</p>
         </div>
         {mine.length > 1 && (
-          <div role="tablist" aria-label="Your dashboards" className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-club-900/10 bg-white p-1">
+          <div role="tablist" aria-label="Your dashboards" className="thin-scroll-light flex max-w-full gap-1 overflow-x-auto rounded-xl border border-club-900/10 bg-white p-1">
             {mine.map((v) => {
               const on = v.slug === active?.slug;
               return (
@@ -386,7 +386,7 @@ function TeamDash({ u, manager }: { u: Member; manager: boolean }) {
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel title="Games and training"><NextGame teamName={t} /></Panel>
         <Panel title="Squad availability" className="lg:col-span-2">
-          <div className="-mx-5 overflow-x-auto">
+          <div className="thin-scroll-light -mx-5 overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
               <thead className="text-left text-[11px] uppercase tracking-[0.12em] text-club-900/55"><tr><th className="px-5 py-2">Player</th><th className="px-5 py-2">Position</th><th className="px-5 py-2">Attendance</th><th className="px-5 py-2">Status</th></tr></thead>
               <tbody className="divide-y divide-club-900/10">
