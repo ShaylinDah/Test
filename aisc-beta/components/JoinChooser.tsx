@@ -191,7 +191,7 @@ export default function JoinChooser() {
               {assoc && (
                 <label className="flex items-start gap-3 text-sm sm:col-span-2">
                   <input type="checkbox" name="code-of-conduct" value="Agreed" required className="mt-0.5 h-5 w-5 accent-club-700" />
-                  <span><span className="font-semibold">I agree to follow the AISC Code of Conduct.</span><span className="text-red-600"> *</span> <span className="text-club-900/60">The club will send it to you to sign.</span></span>
+                  <span><span className="font-semibold">I&apos;m happy to sign the AISC Code of Conduct when the club sends it to me.</span><span className="text-red-600"> *</span></span>
                 </label>
               )}
             </div>
