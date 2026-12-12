@@ -15,13 +15,13 @@ import { Badge, Bars, MemberLink, btn, btnLight, card, fmt, fullName } from "@/c
 const VIEWS: { role: string; slug: string; label: string }[] = [
   { role: "Admin", slug: "admin", label: "Admin" },
   { role: "Executive", slug: "executive", label: "Executive" },
-  { role: "Coach", slug: "coach", label: "Coach" },
   { role: "Manager", slug: "manager", label: "Manager" },
-  { role: "Player", slug: "player", label: "Player" },
-  { role: "Parent", slug: "parent", label: "Parent" },
+  { role: "Coach", slug: "coach", label: "Coach" },
   { role: "Non-playing member (volunteer)", slug: "volunteer", label: "Non-playing member" },
-  { role: "Life Member", slug: "life", label: "Life Member" },
   { role: "Associate member", slug: "associate", label: "Associate member" },
+  { role: "Life Member", slug: "life", label: "Life Member" },
+  { role: "Parent", slug: "parent", label: "Parent" },
+  { role: "Player", slug: "player", label: "Player" },
 ];
 const storeKey = (id: string) => `aisc-crm-dash-${id}`;
 

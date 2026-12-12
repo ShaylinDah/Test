@@ -1,6 +1,8 @@
 export const CAN = [
-  ["Sign in with your own role", "Admin, Coach, Manager, Player, Parent, Volunteer, Life Member and Associate each see a different dashboard and only the information that role is allowed to see."],
+  ["Sign in with your own role", "Admin, Executive, Manager, Coach, Non-playing member (volunteer), Associate member, Life Member, Parent and Player each see their own dashboard and only what that role is allowed to see. People with several roles switch between their dashboards with tabs."],
   ["Roles that fit the job", "Admins can give anyone several roles at once, such as Player and Coach, and set any role to end after a day, a week, or up to a year. When it ends, the access goes with it."],
+  ["Choose what each role can do", "On the Roles and access page, admins tick which tools each role can open and whether it sees the whole club or just its own team, every team's photos and documents, and the committee folders."],
+  ["Track associate fees", "Record each associate member's $25 fee as it's paid, see who still owes and how much has come in. Associates see their own fee status on their dashboard."],
   ["Find anyone in seconds", "Search members and filter by team, role, status, season, fees and tags. Tag one person or a whole selection at once."],
   ["See a full member profile", "Every person has one record with a lifetime ID (their username) and a history timeline: seasons, teams, fees, uniforms, attendance and changes."],
   ["Clean up duplicates", "The system spots likely duplicate records and lets you merge them in one click, keeping all the history."],
@@ -9,9 +11,9 @@ export const CAN = [
   ["Track uniforms and gear", "Record what was issued, to whom and in what size, and who still has to return it."],
   ["Message a team", "Coaches and managers write to their team and see exactly who it would reach, parents included for juniors."],
   ["Reports and Excel", "See graphs of members, fees, attendance and uniforms, and download any list as a real Excel file."],
-  ["Share photos and documents", "Members see the club gallery and documents. Each team gets its own photo album and document folder, and committee folders are for admins only. Coaches and managers can upload to their own team."],
+  ["Share photos and documents", "Members see the club gallery and documents. Each team gets its own photo album and document folder, and committee folders are for admins and the executive. Coaches and managers can upload to their own team."],
   ["Pause an account", "Admins can pause anyone so they can't sign in, and give one person access to one extra folder."],
-  ["Update news and events", "Admins add, edit or take down news posts and events from the Tools box, and the public News and Events pages change straight away."],
+  ["Update news and events", "Admins add, edit or take down news posts and events from the side menu, and the public News and Events pages change straight away."],
   ["Import from Excel", "Upload the member sheet to add or update people in bulk."],
   ["Member card", "Every member gets a digital member card with their ID, team and status, under My profile."],
 ];
