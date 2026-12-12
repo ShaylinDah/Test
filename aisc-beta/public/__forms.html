@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Forms</title></head>
+<body>
+  <!-- Netlify Forms detects these at deploy time. The real forms are rendered by React. -->
+  <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="contact" />
+    <input name="bot-field" /><input name="name" /><input name="email" type="email" /><select name="topic"><option>x</option></select><textarea name="message"></textarea>
+  </form>
+  <form name="sponsor" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="sponsor" />
+    <input name="bot-field" /><input name="name" /><input name="business" /><input name="email" type="email" /><input name="phone" /><select name="interest"><option>x</option></select><textarea name="message"></textarea>
+  </form>
+  <form name="join" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="join" />
+    <input name="bot-field" /><input name="sport" /><input name="age-group" /><input name="competition" /><input name="teams" /><input name="position" />
+    <input name="membership" /><input name="connection" /><input name="code-of-conduct" />
+    <input name="player-name" /><input name="player-age" /><input name="name" /><input name="email" type="email" /><input name="phone" /><textarea name="message"></textarea>
+  </form>
+</body>
+</html>
