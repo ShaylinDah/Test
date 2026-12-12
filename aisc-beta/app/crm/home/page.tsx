@@ -444,7 +444,7 @@ function TeamDash({ u, manager }: { u: Member; manager: boolean }) {
                       <td className="px-5 py-2 tabular-nums">{a.pct === null ? "–" : `${a.pct}%`}</td>
                       <td className="space-x-1 px-5 py-2">
                         {m.f.medical && <Badge tone="red">Medical alert</Badge>}
-                        {m.f.photoConsent === "No" && <Badge tone="gold">No photos</Badge>}
+                        {m.f.photoConsent === "No" ? <Badge tone="gold">No photos</Badge> : !m.f.photoConsent && <Badge tone="grey">Photo consent not answered</Badge>}
                         {away ? <Badge tone="grey">Missed last session</Badge> : <Badge tone="green">Available</Badge>}
                         {manager && splitList(m.f.tags).includes("Needs uniform") && <Badge tone="gold">Needs uniform</Badge>}
                       </td>
