@@ -444,6 +444,7 @@ function TeamDash({ u, manager }: { u: Member; manager: boolean }) {
                       <td className="px-5 py-2 tabular-nums">{a.pct === null ? "–" : `${a.pct}%`}</td>
                       <td className="space-x-1 px-5 py-2">
                         {m.f.medical && <Badge tone="red">Medical alert</Badge>}
+                        {m.f.photoConsent === "No" && <Badge tone="gold">No photos</Badge>}
                         {away ? <Badge tone="grey">Missed last session</Badge> : <Badge tone="green">Available</Badge>}
                         {manager && splitList(m.f.tags).includes("Needs uniform") && <Badge tone="gold">Needs uniform</Badge>}
                       </td>
@@ -530,6 +531,11 @@ function ParentDash({ u }: { u: Member }) {
               </div>
             </div>
             <PlayerCards m={k} compact />
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-mist px-4 py-3 text-sm" data-child-consent>
+              <span className="font-semibold">Photo consent:</span>
+              {k.f.photoConsent === "Yes" ? <Badge>Yes</Badge> : k.f.photoConsent === "No" ? <Badge tone="red">No photos</Badge> : <Badge tone="grey">Not answered</Badge>}
+              <Link href={`/crm/member/?id=${k.id}`} className="ml-auto font-semibold text-club-700 hover:underline">Change</Link>
+            </div>
             <div className="mt-4 rounded-xl border border-club-900/10 p-4"><NextGame teamName={k.f.team} /></div>
           </section>
         ))}

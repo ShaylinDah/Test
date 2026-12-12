@@ -19,6 +19,7 @@ function Members() {
   const [tag, setTag] = useState(q0.get("tag") ?? "");
   const [fees, setFees] = useState(q0.get("fees") ?? "");
   const [season, setSeason] = useState("");
+  const [consent, setConsent] = useState(q0.get("consent") ?? "");
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [bulkTag, setBulkTag] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,13 +37,14 @@ function Members() {
       (!status || m.f.status === status) &&
       (!tag || splitList(m.f.tags).includes(tag)) &&
       (!fees || m.f.feesPaid === fees) &&
-      (!season || splitList(m.f.seasons).includes(season));
+      (!season || splitList(m.f.seasons).includes(season)) &&
+      (!consent || (consent === "Not answered" ? !m.f.photoConsent : m.f.photoConsent === consent));
   }).sort((a, b) => a.f.lastName.localeCompare(b.f.lastName) || a.f.firstName.localeCompare(b.f.firstName));
 
   const allSel = list.length > 0 && list.every((m) => sel.has(m.id));
   const toggle = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const chosen = list.filter((m) => sel.has(m.id));
-  const clear = () => { setQ(""); setTeam(""); setRole(""); setStatus(""); setTag(""); setFees(""); setSeason(""); };
+  const clear = () => { setQ(""); setTeam(""); setRole(""); setStatus(""); setTag(""); setFees(""); setSeason(""); setConsent(""); };
   const sel_ = "rounded-lg border border-club-900/15 bg-white px-2 py-2 text-sm";
 
   const applyTag = () => {
@@ -65,6 +67,7 @@ function Members() {
           <select className={sel_} value={season} onChange={(e) => setSeason(e.target.value)} aria-label="Season"><option value="">Any season</option>{seasons.map((t) => <option key={t}>{t}</option>)}</select>
           <select className={sel_} value={tag} onChange={(e) => setTag(e.target.value)} aria-label="Tag"><option value="">Any tag</option>{allTags.map((t) => <option key={t}>{t}</option>)}</select>
           {admin && <select className={sel_} value={fees} onChange={(e) => setFees(e.target.value)} aria-label="Fees"><option value="">Fees: any</option><option value="Yes">Fees paid</option><option value="No">Fees owing</option></select>}
+          <select className={sel_} value={consent} onChange={(e) => setConsent(e.target.value)} aria-label="Photo consent"><option value="">Photo consent: any</option><option value="Yes">Happy to appear in photos</option><option value="No">No photos</option><option value="Not answered">Not answered</option></select>
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
           <p className="text-club-900/60">{list.length} of {mine.length} members <button type="button" onClick={clear} className="ml-2 font-semibold text-club-700 hover:underline">Clear filters</button></p>

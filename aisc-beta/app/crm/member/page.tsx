@@ -313,6 +313,44 @@ function AccessPanel({ m }: { m: Member }) {
 
 const field = (k: string) => FIELDS.find((f) => f.key === k)!;
 
+
+// Photo consent: is this person happy to appear in photos on the website and social media?
+// Adults set their own. For junior and youth players a linked parent (or an admin) sets it, and the player sees it read-only.
+function ConsentPanel({ m, rel }: { m: Member; rel: string }) {
+  const { update } = useCrm();
+  const child = rolesOf(m).some((r) => r === "Junior player" || r === "Youth player");
+  const canSet = rel === "admin" || rel === "parent" || (rel === "self" && !child);
+  const v = m.f.photoConsent;
+  const set = (val: "Yes" | "No") => {
+    const tags = splitList(m.f.tags).filter((t) => t !== "No photos");
+    if (val === "No") tags.push("No photos");
+    const who = rel === "parent" ? " by their parent" : rel === "admin" ? " by an admin" : "";
+    update(m.id, { photoConsent: val, tags: tags.join(", ") }, `Photo consent changed to ${val === "Yes" ? "yes" : "no"}${who}`);
+  };
+  return (
+    <section className={`${card} mb-4`} data-panel="consent">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-bold">{child ? "Photo consent (from a parent)" : "Photo consent"}</h2>
+          <p className="mt-1 text-sm text-club-900/70">
+            {rel === "self" ? "Are you" : `Is ${m.f.preferredName || m.f.firstName}`} happy to appear in club photos on the AISC website and social media?
+          </p>
+        </div>
+        {v === "Yes" ? <Badge>Yes, happy to appear</Badge> : v === "No" ? <Badge tone="red">No photos, please</Badge> : <Badge tone="grey">Not answered yet</Badge>}
+      </div>
+      {canSet ? (
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Photo consent">
+          <button type="button" aria-pressed={v === "Yes"} className={v === "Yes" ? btn : btnLight} onClick={() => set("Yes")}>Yes</button>
+          <button type="button" aria-pressed={v === "No"} className={v === "No" ? btn : btnLight} onClick={() => set("No")}>No</button>
+        </div>
+      ) : (
+        <p className="mt-3 text-xs text-club-900/60">{child ? "A parent or guardian sets this from their own account. Ask them, or a club admin, if it needs changing." : "Only this person, or a club admin, can change this."}</p>
+      )}
+      <p className="mt-3 text-xs text-club-900/60">This can be changed at any time, and each change is saved in History. Whoever posts photos for the club checks this first.</p>
+    </section>
+  );
+}
+
 function Profile() {
   const { user, members, sessions, issues, update } = useCrm();
   const params = useSearchParams();
@@ -380,6 +418,7 @@ function Profile() {
       {tab === "details" && (
         <>
           {rel === "admin" && <AccessPanel m={m} />}
+          {rel !== "viewer" && <ConsentPanel m={m} rel={rel} />}
           {editable.length > 0 && (
             <div className="mb-4 flex flex-wrap items-center gap-2">
               {editing ? (
