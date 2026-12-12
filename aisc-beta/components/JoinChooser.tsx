@@ -1,8 +1,9 @@
 "use client";
 // Join AISC: sport → age group → competition → teams → position, then a short form.
+// Associate members (not playing) skip straight to a short form with a Code of Conduct tick.
 // Answers go to Netlify Forms ("join"), which emails them to the address set in Netlify (JOIN_EMAIL until AISC decides).
-import { useState } from "react";
-import { teams, JOIN_EMAIL } from "@/lib/data";
+import { useEffect, useState } from "react";
+import { teams, ASSOCIATE_FEE, JOIN_EMAIL } from "@/lib/data";
 
 type Sport = "hockey" | "cricket" | "netball";
 type Age = { label: string; youth?: boolean; ask?: boolean; comps: { label: string; groups: string[] }[] };
@@ -68,6 +69,9 @@ export default function JoinChooser() {
   const [picked, setPicked] = useState<string[]>([]);
   const [positions, setPositions] = useState<string[]>([]);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [assoc, setAssoc] = useState(false);
+  // /join/?type=associate opens straight on the associate form (linked from the fees box).
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("type") === "associate") setAssoc(true); }, []);
 
   const age = sport ? AGES[sport].find((a) => a.label === ageLabel) : undefined;
   const comp = age?.comps.find((c) => c.label === compLabel);
@@ -75,7 +79,7 @@ export default function JoinChooser() {
   const hasPositions = !!sport && POSITIONS[sport].length > 0;
   let n = 1;
 
-  const pickSport = (s: Sport) => { setSport(s); setAge(null); setComp(null); setPicked([]); setPositions([]); };
+  const pickSport = (s: Sport) => { setAssoc(false); setSport(s); setAge(null); setComp(null); setPicked([]); setPositions([]); };
   const pickAge = (a: Age) => {
     setAge(a.label); setPicked([]); setPositions([]);
     // Only one competition for this age group: choose it for them.
@@ -88,10 +92,11 @@ export default function JoinChooser() {
   const pickComp = (c: Age["comps"][number]) => { setComp(c.label); setPositions([]); autoTeam(c); };
 
   const teamsDone = age?.ask || picked.length > 0;
-  const ready = !!sport && !!age && (age.ask || (!!comp && teamsDone && (!hasPositions || positions.length > 0)));
+  const pickAssoc = () => { setAssoc(true); setSport(null); setAge(null); setComp(null); setPicked([]); setPositions([]); };
+  const ready = assoc || !!sport && !!age && (age.ask || (!!comp && teamsDone && (!hasPositions || positions.length > 0)));
   const youth = !!age?.youth;
 
-  const summary = ready ? [
+  const summary = assoc ? [["Membership", `Associate member ($${ASSOCIATE_FEE} a year, not playing)`]] : ready ? [
     ["Sport", SPORTS.find((s) => s.key === sport)!.label],
     ["Age group", age!.label],
     ...(age!.ask ? [] : [["Competition", comp!.label], ["Teams", picked.join(", ")]]),
@@ -116,7 +121,9 @@ export default function JoinChooser() {
     return (
       <div className="rounded-3xl border border-club-900/10 bg-white p-6 shadow-xl shadow-club-900/5 sm:p-8" role="status">
         <p className="text-2xl font-extrabold [font-family:var(--font-archivo)]">Thanks, your answers are with AISC.</p>
-        <p className="mt-2 text-club-900/70">Someone from the club will reply within a few days with the next steps, including how to register on PlayHQ and pay fees.</p>
+        <p className="mt-2 text-club-900/70">{assoc
+          ? `Someone from the club will reply within a few days with the Code of Conduct to sign and how to pay the $${ASSOCIATE_FEE} associate fee.`
+          : "Someone from the club will reply within a few days with the next steps, including how to register on PlayHQ and pay fees."}</p>
       </div>
     );
   }
@@ -124,9 +131,16 @@ export default function JoinChooser() {
   return (
     <div className="rounded-3xl border border-club-900/10 bg-white p-6 shadow-xl shadow-club-900/5 sm:p-8">
       <ol className="space-y-7">
-        <Step n={n++} title="What do you want to play?">
+        <Step n={n++} title="What do you want to play?" hint="Not playing? Join as an associate member to stay connected to the club.">
           {SPORTS.map((s) => <Chip key={s.key} on={sport === s.key} onClick={() => pickSport(s.key)}>{s.label}</Chip>)}
+          <Chip on={assoc} onClick={pickAssoc}>Associate member (not playing)</Chip>
         </Step>
+        {assoc && (
+          <li>
+            <p className="text-sm font-bold uppercase tracking-wider text-club-700">Associate membership</p>
+            <p className="mt-1 text-sm text-club-900/70">Associate members support the club, get club news and invitations to events, and can come to the AGM. It costs ${ASSOCIATE_FEE} a year. Send your details below, and the club will send you the Code of Conduct to sign and how to pay.</p>
+          </li>
+        )}
         {sport && (
           <Step n={n++} title="Which age group?">
             {AGES[sport].map((a) => <Chip key={a.label} on={ageLabel === a.label} onClick={() => pickAge(a)}>{a.label}</Chip>)}
@@ -172,7 +186,14 @@ export default function JoinChooser() {
               <label className="block text-sm font-semibold sm:col-span-2">{youth ? "Parent or guardian's name" : "Your name"}<span className="text-red-600"> *</span><input name="name" required autoComplete="name" className={input} /></label>
               <label className="block text-sm font-semibold">Email<span className="text-red-600"> *</span><input name="email" type="email" required autoComplete="email" className={input} /></label>
               <label className="block text-sm font-semibold">Phone<span className="text-red-600"> *</span><input name="phone" type="tel" required autoComplete="tel" className={input} /></label>
+              {assoc && <label className="block text-sm font-semibold sm:col-span-2">Your link to AISC <span className="font-normal text-club-900/50">(optional, for example a former player, a family member plays, or a sponsor)</span><input name="connection" className={input} /></label>}
               <label className="block text-sm font-semibold sm:col-span-2">Anything else? <span className="font-normal text-club-900/50">(optional)</span><textarea name="message" rows={3} className={input} /></label>
+              {assoc && (
+                <label className="flex items-start gap-3 text-sm sm:col-span-2">
+                  <input type="checkbox" name="code-of-conduct" value="Agreed" required className="mt-0.5 h-5 w-5 accent-club-700" />
+                  <span><span className="font-semibold">I agree to follow the AISC Code of Conduct.</span><span className="text-red-600"> *</span> <span className="text-club-900/60">The club will send it to you to sign.</span></span>
+                </label>
+              )}
             </div>
             <button disabled={state === "sending"} className="mt-5 w-full rounded-full bg-accent-500 px-6 py-3 font-bold text-white hover:bg-accent-600 disabled:opacity-60 sm:w-auto">
               {state === "sending" ? "Sending…" : "Send my answers to AISC"}

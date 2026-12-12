@@ -18,7 +18,7 @@ export default function Join() {
     <>
       <PageHero eyebrow="2027 season" title="Join AISC in five quick steps" intro="Tell us what, where and how you like to play, then send your answers to the club. We'll reply with everything you need to get started." />
 
-      <section className="relative z-10 mx-auto -mt-10 max-w-4xl px-4 sm:px-6">
+      <section id="join-form" className="relative z-10 mx-auto -mt-10 max-w-4xl scroll-mt-24 px-4 sm:px-6">
         <JoinChooser />
       </section>
 
@@ -48,7 +48,7 @@ export default function Join() {
           <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl bg-club-900 px-5 py-4 text-white">
             <div>
               <p className="font-bold">Associate or affiliate membership</p>
-              <p className="text-sm text-white/70">Apply in writing to the secretary and sign the Code of Conduct.</p>
+              <p className="text-sm text-white/70">Not playing? Stay connected to the club. <a href="/join/?type=associate#join-form" className="font-semibold text-white underline">Apply online</a>, then sign the Code of Conduct.</p>
             </div>
             <p className="text-2xl font-extrabold [font-family:var(--font-archivo)]">${ASSOCIATE_FEE}</p>
           </div>
