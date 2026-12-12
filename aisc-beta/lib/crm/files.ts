@@ -2,7 +2,7 @@
 // In the real build these live in Supabase Storage and the rules below run as database access rules.
 import { gallery } from "@/lib/media";
 import { TEAMS } from "./schema";
-import { childrenOf, has, isAdmin } from "./perm";
+import { childrenOf, has, isAdmin, seesAllPhotos, seesAllTeamDocs, seesCommittee } from "./perm";
 import type { Member } from "./types";
 
 export type FolderKind = "photos" | "docs";
@@ -60,13 +60,9 @@ export function allFolders(custom: Folder[], meta: Record<string, Partial<Folder
   return [...FOLDERS.map((f) => (meta[f.id] ? { ...f, ...meta[f.id] } : f)), ...custom];
 }
 
-// ---- Access rules (agreed with the club, 2 Dec 2026) ----
-// All photos: Admin, Associate/Affiliate, Volunteer, Life Member.
-// Team documents: Admin, Associate/Affiliate, Volunteer, and the team's own coach, manager, players and parents.
-// Committee folders: Admin, plus anyone given one-off access.
-const seesAllPhotos = (u: Member) => has(u, "Admin", "Associate/Affiliate Member", "Non-player (volunteer)", "Life Member");
-const seesAllTeamDocs = (u: Member) => has(u, "Admin", "Associate/Affiliate Member", "Non-player (volunteer)");
-
+// ---- Access rules ----
+// Who sees all photos, all team documents and the committee folders is set per role on the Roles and access page
+// (defaults agreed with the club on 2 Dec 2026). Everyone sees their own team's folders.
 export function myTeams(u: Member, all: Member[]): string[] {
   const t = new Set<string>();
   if (u.f.team && has(u, "Coach", "Manager", "Player")) t.add(u.f.team);
@@ -78,7 +74,7 @@ export function canSeeFolder(u: Member | null, f: Folder, all: Member[], grants:
   if (!u) return false;
   if (grants.includes(f.id)) return true;
   if (f.area === "club") return true;
-  if (f.area === "committee") return isAdmin(u);
+  if (f.area === "committee") return seesCommittee(u);
   if (f.kind === "photos" && seesAllPhotos(u)) return true;
   if (f.kind === "docs" && seesAllTeamDocs(u)) return true;
   return myTeams(u, all).includes(f.team!);

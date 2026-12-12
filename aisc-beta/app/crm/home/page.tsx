@@ -2,25 +2,26 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCrm } from "@/lib/crm/store";
-import { childrenOf, has, rolesOf } from "@/lib/crm/perm";
+import { canUse, childrenOf, has, rolesOf } from "@/lib/crm/perm";
 import { alertsFor } from "@/lib/crm/alerts";
 import { attendance, dmy } from "@/lib/crm/util";
 import { splitList, TEAMS } from "@/lib/crm/schema";
 import type { Member } from "@/lib/crm/types";
-import { events, keyDates, posts, results, teams, thisWeekend } from "@/lib/data";
+import { ASSOCIATE_FEE, events, keyDates, posts, results, teams, thisWeekend } from "@/lib/data";
 import { Badge, Bars, MemberLink, btn, btnLight, card, fmt, fullName } from "@/components/crm/ui";
 
 /* ---------- Role tabs ---------- */
 
 const VIEWS: { role: string; slug: string; label: string }[] = [
   { role: "Admin", slug: "admin", label: "Admin" },
+  { role: "Executive", slug: "executive", label: "Executive" },
   { role: "Coach", slug: "coach", label: "Coach" },
   { role: "Manager", slug: "manager", label: "Manager" },
   { role: "Player", slug: "player", label: "Player" },
   { role: "Parent", slug: "parent", label: "Parent" },
-  { role: "Non-player (volunteer)", slug: "volunteer", label: "Volunteer" },
+  { role: "Non-playing member (volunteer)", slug: "volunteer", label: "Non-playing member" },
   { role: "Life Member", slug: "life", label: "Life Member" },
-  { role: "Associate/Affiliate Member", slug: "associate", label: "Associate" },
+  { role: "Associate member", slug: "associate", label: "Associate member" },
 ];
 const storeKey = (id: string) => `aisc-crm-dash-${id}`;
 
@@ -71,6 +72,7 @@ export default function Home() {
 
       <div role={mine.length > 1 ? "tabpanel" : undefined} aria-label={active ? `${active.label} dashboard` : undefined}>
         {active?.slug === "admin" && <AdminDash />}
+        {active?.slug === "executive" && <ExecDash u={user} />}
         {(active?.slug === "coach" || active?.slug === "manager") && <TeamDash u={user} manager={active.slug === "manager"} />}
         {active?.slug === "player" && <PlayerDash m={user} />}
         {active?.slug === "parent" && <ParentDash u={user} />}
@@ -84,6 +86,7 @@ export default function Home() {
 
 const blurb: Record<string, string> = {
   admin: "The whole club at a glance: members, fees, sign-ups and what needs a look.",
+  executive: "The club at a glance for the committee: members, fees, events and committee papers.",
   coach: "Your team: the next game, training, who's turning up and who's available.",
   manager: "Your team: games, training, availability, and the kit that's out.",
   player: "Your games, training, fees and gear, plus news from the club.",
@@ -149,7 +152,7 @@ function Donut({ rows }: { rows: { label: string; value: number }[] }) {
   const R = 40, C = 2 * Math.PI * R;
   let off = 0;
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
+    <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col 2xl:flex-row">
       <svg viewBox="0 0 100 100" className="h-36 w-36 shrink-0 -rotate-90" role="img" aria-label="Members by role">
         <circle cx="50" cy="50" r={R} fill="none" stroke="#f2f7f3" strokeWidth="14" />
         {rows.map((r, i) => {
@@ -159,7 +162,7 @@ function Donut({ rows }: { rows: { label: string; value: number }[] }) {
           return el;
         })}
       </svg>
-      <ul className="w-full space-y-1.5 text-sm">
+      <ul className="w-full min-w-0 space-y-1.5 text-sm">
         {rows.map((r, i) => (
           <li key={r.label} className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: DONUT[i % DONUT.length] }} aria-hidden="true" />
@@ -342,9 +345,46 @@ function AdminDash() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard icon={ICONS.shirt} label="Kit out on loan" value={issues.filter((i) => !i.returned).length} href="/crm/uniforms/" tone="grey" />
         <StatCard icon={ICONS.people} label="Coaches" value={active.filter((m) => has(m, "Coach")).length} tone="grey" href="/crm/members/?role=Coach" />
-        <StatCard icon={ICONS.shield} label="Volunteers" value={active.filter((m) => has(m, "Non-player (volunteer)")).length} tone="grey" href="/crm/members/?role=Non-player%20(volunteer)" />
+        <StatCard icon={ICONS.shield} label="Non-playing members" value={active.filter((m) => has(m, "Non-playing member (volunteer)")).length} tone="grey" href="/crm/members/?role=Non-playing%20member%20(volunteer)" />
         <StatCard icon={ICONS.star} label="Life members" value={members.filter((m) => has(m, "Life Member")).length} tone="gold" href="/crm/members/?role=Life%20Member" />
       </div>
+    </div>
+  );
+}
+
+/* ---------- Executive ---------- */
+
+function ExecDash({ u }: { u: Member }) {
+  const { members } = useCrm();
+  const active = members.filter((m) => m.f.status === "Active");
+  const fresh = members.filter((m) => splitList(m.f.tags).includes("New for 2027"));
+  const assoc = members.filter((m) => rolesOf(m).includes("Associate member") || /associate|affiliate/i.test(m.f.membershipType ?? ""));
+  const assocPaid = assoc.filter((m) => m.f.feesPaid === "Yes");
+  const owing = members.filter((m) => m.f.feesPaid === "No").length;
+  const roleRows = VIEWS.map((v) => ({ label: v.label, value: active.filter((m) => rolesOf(m).includes(v.role)).length })).filter((r) => r.value > 0);
+  const can = (a: Parameters<typeof canUse>[1]) => canUse(u, a);
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard icon={ICONS.people} label="Active members" value={active.length} note={`+${fresh.length} new for 2027`} href={can("members") ? "/crm/members/" : undefined} />
+        <StatCard icon={ICONS.money} label="Associate fees paid" value={`${assocPaid.length} of ${assoc.length}`} note={`$${assocPaid.length * ASSOCIATE_FEE} collected`} href={can("fees") ? "/crm/fees/" : undefined} />
+        <StatCard icon={ICONS.alert} label="Fees owing (all members)" value={owing} tone="red" href={can("members") ? "/crm/members/?fees=No" : undefined} />
+        <StatCard icon={ICONS.plus} label="New sign-ups" value={fresh.length} tone="gold" href={can("members") ? "/crm/members/?tag=New%20for%202027" : undefined} />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Panel title="Members by role"><Donut rows={roleRows} /></Panel>
+        <Panel title="Coming up"><Coming /></Panel>
+        <Panel title="Committee tools">
+          <ul className="space-y-3 text-sm">
+            {can("files") && <li><Link href="/crm/files/" className="font-semibold hover:underline">Committee folders</Link><span className="block text-xs text-club-900/55">Minutes, finances and committee papers</span></li>}
+            {can("fees") && <li><Link href="/crm/fees/" className="font-semibold hover:underline">Membership fees</Link><span className="block text-xs text-club-900/55">Record associate fee payments</span></li>}
+            {can("reports") && <li><Link href="/crm/reports/" className="font-semibold hover:underline">Reports</Link><span className="block text-xs text-club-900/55">The club in numbers</span></li>}
+            {can("messages") && <li><Link href="/crm/messages/" className="font-semibold hover:underline">Messages</Link><span className="block text-xs text-club-900/55">Write to the members</span></li>}
+            {can("members") && <li><Link href="/crm/members/" className="font-semibold hover:underline">Members</Link><span className="block text-xs text-club-900/55">Look up anyone in the club</span></li>}
+          </ul>
+        </Panel>
+      </div>
+      <Panel title="Club news" action={<Link href="/news/" className={panelLink}>All news →</Link>}><News n={4} /></Panel>
     </div>
   );
 }
@@ -536,7 +576,13 @@ function MembershipCard({ u, life }: { u: Member; life?: boolean }) {
       ) : (
         <>
           <p className="mt-4 text-lg font-bold">{u.f.membershipType || "Associate member"}</p>
-          <p className="mt-1 text-sm text-club-900/70">Associate membership is NZ$25 a year and keeps you connected to club news, events and the AGM. The AGM notice is emailed to members before the meeting.</p>
+          <p className="mt-1 text-sm text-club-900/70">Associate membership is NZ${ASSOCIATE_FEE} a year and keeps you connected to club news, events and the AGM. The AGM notice is emailed to members before the meeting.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-mist p-3 text-sm" data-assoc-fee>
+            <span className="font-semibold">2027 fee:</span>
+            {u.f.feesPaid === "Yes"
+              ? <Badge>{u.f.paymentMethod === "Waived" ? "Waived" : `Paid $${u.f.amountPaid || ASSOCIATE_FEE}`}</Badge>
+              : <><Badge tone="red">Owing ${ASSOCIATE_FEE}</Badge><span className="text-club-900/60">The treasurer will send payment details.</span></>}
+          </div>
         </>
       )}
       <Link href="/crm/member/?id=me&tab=card" className={`${btn} mt-4`}>Open my member card</Link>

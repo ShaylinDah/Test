@@ -37,6 +37,8 @@ export function alertsFor(u: Member, members: Member[], _issues: Issue[]): Alert
     for (const e of rolesEndingSoon(members)) out.push({ id: `end-${e.m.id}-${e.role}`, text: `${name(e.m)}'s ${e.role} role ends ${nice(e.date)}`, href: `/crm/member/?id=${encodeURIComponent(e.m.id)}`, tone: "gold" });
     const owing = members.filter((m) => m.f.feesPaid === "No").length;
     if (owing) out.push({ id: "fees", text: `${owing} members still owe 2027 fees`, href: "/crm/members/?fees=No", tone: "red" });
+    const assocOwing = members.filter((m) => (m.f.loginRole === "Associate member" || (m.f.otherRoles ?? "").includes("Associate member")) && m.f.feesPaid !== "Yes").length;
+    if (assocOwing) out.push({ id: "assoc", text: `${assocOwing} associate members haven't paid the $25 fee`, href: "/crm/fees/", tone: "gold" });
     const dups = findDuplicates(members).length;
     if (dups) out.push({ id: "dups", text: `${dups} possible duplicate records to check`, href: "/crm/duplicates/", tone: "red" });
     const paused = members.filter((m) => m.f.paused === "Yes").length;

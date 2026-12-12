@@ -1,6 +1,6 @@
 "use client";
 import { useCrm } from "@/lib/crm/store";
-import { canSeeMember, isAdmin, rolesOf, teamsOf } from "@/lib/crm/perm";
+import { canSeeMember, isAdmin, rolesOf, teamsOf, wholeClub } from "@/lib/crm/perm";
 import { ROLES, TEAMS, splitList } from "@/lib/crm/schema";
 import { ageOf, attendance } from "@/lib/crm/util";
 import { downloadTable } from "@/lib/crm/excel";
@@ -10,7 +10,7 @@ function Reports() {
   const { user, members, sessions, issues } = useCrm();
   const admin = isAdmin(user);
   const scope = members.filter((m) => canSeeMember(user, m, members));
-  const teams = admin ? [...TEAMS] : teamsOf(user);
+  const teams = wholeClub(user) ? [...TEAMS] : teamsOf(user);
   const players = scope.filter((m) => m.f.loginRole === "Player");
 
   const byRole = ROLES.map((r) => ({ label: r, value: scope.filter((m) => rolesOf(m).includes(r)).length })).filter((r) => r.value);

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCrm } from "@/lib/crm/store";
-import { isAdmin, teamsOf } from "@/lib/crm/perm";
+import { isAdmin, teamsOf, wholeClub } from "@/lib/crm/perm";
 import { TEAMS, NO_TEAM } from "@/lib/crm/schema";
 import type { Member } from "@/lib/crm/types";
 import { Badge, Gate, H1, fullName, PreviewNote } from "@/components/crm/ui";
@@ -12,7 +12,7 @@ function Builder() {
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const admin = isAdmin(user);
-  const cols = admin ? [NO_TEAM, ...TEAMS] : [...teamsOf(user), NO_TEAM];
+  const cols = wholeClub(user) ? [NO_TEAM, ...TEAMS] : [...teamsOf(user), NO_TEAM];
   const players = members.filter((m) => m.f.loginRole === "Player" && m.f.status !== "Deceased");
   const inCol = (c: string) => players.filter((m) => (c === NO_TEAM ? !m.f.team || m.f.team === NO_TEAM : m.f.team === c));
 

@@ -2,7 +2,7 @@
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
-import { isAdmin, teamsOf } from "@/lib/crm/perm";
+import { teamsOf, wholeClub } from "@/lib/crm/perm";
 import { TEAMS } from "@/lib/crm/schema";
 import { attendance } from "@/lib/crm/util";
 import { downloadTable } from "@/lib/crm/excel";
@@ -12,7 +12,7 @@ import { Badge, Gate, H1, btn, btnLight, card, fmt, fullName, input, PreviewNote
 function Attendance() {
   const { user, members, sessions, saveSession } = useCrm();
   const sp = useSearchParams();
-  const teams = isAdmin(user) ? [...TEAMS] : teamsOf(user);
+  const teams = wholeClub(user) ? [...TEAMS] : teamsOf(user);
   const [team, setTeam] = useState(sp.get("team") && teams.includes(sp.get("team")!) ? sp.get("team")! : teams[0] ?? "");
   const today = new Date().toISOString().slice(0, 10);
   const [edit, setEdit] = useState<Session | null>(sp.get("new") ? { id: `s${Date.now()}`, team, kind: "Training", date: today, present: [] } : null);

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useCrm } from "@/lib/crm/store";
-import { isAdmin, teamsOf } from "@/lib/crm/perm";
+import { teamsOf, wholeClub } from "@/lib/crm/perm";
 import { LISTS } from "@/lib/crm/schema";
 import { downloadTable } from "@/lib/crm/excel";
 import { Badge, Gate, H1, MemberLink, btn, btnLight, card, fmt, fullName, input, PreviewNote } from "@/components/crm/ui";
@@ -10,7 +10,7 @@ const ITEMS = ["Playing shirt", "Socks", "Shorts", "Skirt", "Training top", "Goa
 
 function Uniforms() {
   const { user, members, issues, issue, toggleReturned } = useCrm();
-  const admin = isAdmin(user);
+  const admin = wholeClub(user);
   const teams = teamsOf(user);
   const people = members.filter((m) => admin || teams.includes(m.f.team)).sort((a, b) => a.f.firstName.localeCompare(b.f.firstName));
   const ids = new Set(people.map((m) => m.id));

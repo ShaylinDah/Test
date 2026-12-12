@@ -4,14 +4,15 @@ import sheet from "./sheet-data.json";
 import { sampleMembers, sampleSessions, sampleIssues } from "./fixtures";
 import { headerToKey, splitList } from "./schema";
 import type { Account, Issue, Member, Message, Session } from "./types";
+import { setRoleAccess, type RoleAccess } from "./perm";
 import { allFolders, sampleFiles, type ClubFile, type FileLog, type Folder } from "./files";
 
 const KEY = "aisc-crm-preview-v1";
 const USER_KEY = "aisc-crm-preview-user";
 // Changes whenever the member sheet is re-imported or the sample members change.
-const DATA_VERSION = `dash-v1|${sheet.importedAt}|${sheet.accounts.length}|${sampleMembers.length}|${sampleFiles.length}`;
+const DATA_VERSION = `roles9-v1|${sheet.importedAt}|${sheet.accounts.length}|${sampleMembers.length}|${sampleFiles.length}`;
 
-type Data = { members: Member[]; sessions: Session[]; issues: Issue[]; outbox: Message[]; accounts: Account[]; extraTags: string[]; files: ClubFile[]; fileLog: FileLog[]; grants: Record<string, string[]>; editGrants: Record<string, string[]>; customFolders: Folder[]; folderMeta: Record<string, Partial<Folder>> };
+type Data = { members: Member[]; sessions: Session[]; issues: Issue[]; outbox: Message[]; accounts: Account[]; extraTags: string[]; files: ClubFile[]; fileLog: FileLog[]; grants: Record<string, string[]>; editGrants: Record<string, string[]>; customFolders: Folder[]; folderMeta: Record<string, Partial<Folder>>; roleAccess: Record<string, RoleAccess>; accessLog: { date: string; by?: string; text: string }[] };
 
 export function rowToFields(row: Record<string, string>) {
   const f: Record<string, string> = {};
@@ -40,6 +41,8 @@ function initial(): Data {
     editGrants: {},
     customFolders: [],
     folderMeta: {},
+    roleAccess: {},
+    accessLog: [],
   };
 }
 
@@ -75,6 +78,7 @@ type Ctx = Data & {
   deleteFiles: (ids: string[]) => void;
   saveFolder: (f: Folder) => void;
   setEditGrant: (memberId: string, folderId: string, on: boolean, folderName: string) => void;
+  saveRoleAccess: (role: string, access: RoleAccess | null, note: string) => void;
 };
 const C = createContext<Ctx | null>(null);
 
@@ -269,7 +273,15 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
   const myEditGrants = user ? data.editGrants[user.id] ?? [] : [];
   const folders = useMemo(() => allFolders(data.customFolders, data.folderMeta), [data.customFolders, data.folderMeta]);
 
-  const value: Ctx = { ...data, ready, user, login, logout, reset, update, setTeam, merge, saveSession, issue, toggleReturned, send, importMembers, addTag, addFile, deleteFile, setGrant, setPaused, myGrants, myEditGrants, folders, updateFile, deleteFiles, saveFolder, setEditGrant };
+  const saveRoleAccess: Ctx["saveRoleAccess"] = (role, access, note) => mutate((d) => {
+    d.roleAccess = { ...(d.roleAccess ?? {}) };
+    if (access) d.roleAccess[role] = access; else delete d.roleAccess[role];
+    d.accessLog = [{ date: today(), by, text: note }, ...(d.accessLog ?? [])].slice(0, 50);
+    return d;
+  });
+  // Keep the permission checks in step with the saved role settings (set during render so every page sees it).
+  setRoleAccess(data.roleAccess);
+  const value: Ctx = { ...data, ready, user, login, logout, reset, update, setTeam, merge, saveSession, issue, toggleReturned, send, importMembers, addTag, addFile, deleteFile, setGrant, setPaused, myGrants, myEditGrants, folders, updateFile, deleteFiles, saveFolder, setEditGrant, saveRoleAccess };
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

@@ -3,13 +3,14 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
-import { allRolesOf, canEditField, canSeeField, isAdmin, relation, roleEnds, roleEndsText, rolesOf, todayISO } from "@/lib/crm/perm";
+import { allRolesOf, canUse, canEditField, canSeeField, isAdmin, relation, roleEnds, roleEndsText, rolesOf, todayISO } from "@/lib/crm/perm";
 import { FIELDS, FIELD_GROUPS, LISTS, ROLES, splitList } from "@/lib/crm/schema";
 import { attendance } from "@/lib/crm/util";
 import { Avatar, Badge, btn, btnLight, card, fmt, fullName, input, PreviewNote } from "@/components/crm/ui";
 import { canSeeFolder, folderById, type Folder } from "@/lib/crm/files";
 import type { Member } from "@/lib/crm/types";
 import MemberCard from "@/components/crm/MemberCard";
+import { TOOLS } from "@/components/crm/Tools";
 
 // How long a role lasts, counted from today.
 const DURATIONS: { key: string; label: string; days?: number; months?: number }[] = [
@@ -103,7 +104,8 @@ function RolesPanel({ m }: { m: Member }) {
             {working.length === 0 && <li className="text-club-900/60">No working roles. This person can sign in but sees very little.</li>}
           </ul>
           {ended.length > 0 && <p className="mt-2 text-xs text-club-900/50">Ended: {ended.map((r) => `${r} (${fmt(startEnds[r], { day: "numeric", month: "short", year: "numeric" })})`).join(", ")}</p>}
-          <p className="mt-2 text-xs text-club-900/60">A person can hold several roles. They get everything each role allows.</p>
+          <p className="mt-3 text-sm" data-access-summary><span className="font-semibold">Can use:</span> <span className="text-club-900/70">{["Dashboard", "My profile", ...TOOLS.filter((t) => t.area !== "profile" && canUse(m, t.area)).map((t) => t.label)].join(", ")}</span></p>
+          <p className="mt-2 text-xs text-club-900/60">A person can hold several roles. They get everything each role allows.{isAdmin(user) && <> Change what a role can use in <Link href="/crm/roles/" className="font-semibold text-club-700 underline">Roles and access</Link>.</>}</p>
         </>
       ) : (
         <>

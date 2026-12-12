@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
-import { canUse, isStaff, rolesOf } from "@/lib/crm/perm";
+import { canUse, rolesOf } from "@/lib/crm/perm";
 import { alertsFor } from "@/lib/crm/alerts";
 import { TOOLS } from "./Tools";
 import { resetContent } from "@/lib/site-content";
@@ -11,7 +11,7 @@ import { fullName } from "./ui";
 import LoginForm from "./LoginForm";
 
 const HOME_ICON = "M3 11.5 12 4l9 7.5M5.5 10v10h5v-6h3v6h5V10";
-const roleLabel = (r: string) => (r === "Non-player (volunteer)" ? "Volunteer" : r === "Associate/Affiliate Member" ? "Associate" : r);
+const roleLabel = (r: string) => (r === "Non-playing member (volunteer)" ? "Non-playing member" : r);
 
 function Icon({ d, className = "h-5 w-5" }: { d: string; className?: string }) {
   return <svg viewBox="0 0 24 24" className={`${className} shrink-0`} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
@@ -170,7 +170,7 @@ function TopBar({ title, icon, onMenu, menuBtn }: { title: string; icon: string;
   const router = useRouter();
   const [q, setQ] = useState("");
   if (!user) return null;
-  const staff = isStaff(user);
+  const staff = canUse(user, "members");
   const alerts = alertsFor(user, members, issues);
   return (
     <div className="sticky top-[var(--hdr,74px)] z-30 border-b border-club-900/10 bg-white lg:static">

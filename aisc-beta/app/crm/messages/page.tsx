@@ -2,7 +2,7 @@
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
-import { isAdmin, teamsOf } from "@/lib/crm/perm";
+import { isAdmin, teamsOf, wholeClub } from "@/lib/crm/perm";
 import { TEAMS, splitList } from "@/lib/crm/schema";
 import { ageOf } from "@/lib/crm/util";
 import { Badge, Gate, H1, btn, card, fmt, fullName, input, PreviewNote } from "@/components/crm/ui";
@@ -11,7 +11,7 @@ function Messages() {
   const { user, members, outbox, send } = useCrm();
   const sp = useSearchParams();
   const admin = isAdmin(user);
-  const groups = admin ? ["All active members", ...TEAMS, "Tag: Volunteer", "Tag: Fees owing"] : teamsOf(user);
+  const groups = wholeClub(user) ? ["All active members", ...TEAMS, "Tag: Volunteer", "Tag: Fees owing"] : teamsOf(user).length ? teamsOf(user) : user?.f.team ? [user.f.team] : [];
   const [to, setTo] = useState(sp.get("team") && groups.includes(sp.get("team")!) ? sp.get("team")! : groups[0] ?? "");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");

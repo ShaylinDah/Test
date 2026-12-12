@@ -126,10 +126,11 @@ for (const [team, role, q] of staff) {
 }
 
 // Volunteers, life members, associates
-for (let i = 0; i < 3; i++) person({ female: i !== 1, age: [25, 65], role: "Non-player (volunteer)", type: "Non-playing member", tags: ["Volunteer"],
+for (let i = 0; i < 3; i++) person({ female: i !== 1, age: [25, 65], role: "Non-playing member (volunteer)", type: "Non-playing member", tags: ["Volunteer"],
   extra: { volunteerRoles: ["Canteen, Prizegiving", "Umpire", "Grounds and gear"][i], policeVet: i === 0 ? date(2025, 2, 12) : "", qualification: i === 1 ? "Hockey NZ umpire badge" : "" } });
 for (let i = 0; i < 3; i++) person({ age: [65, 85], role: "Life Member", type: "Life Member", tags: ["Life Member", "Alumni"], extra: { lifeYear: String(1998 + i * 7), memberSince: String(1965 + i * 6), seasons: "" } });
-for (let i = 0; i < 3; i++) person({ female: i === 2, age: [30, 60], role: "Associate/Affiliate Member", type: i === 1 ? "Affiliate member" : "Associate member", tags: i === 0 ? ["Sponsor contact"] : ["Social member"] });
+for (let i = 0; i < 3; i++) person({ female: i === 2, age: [30, 60], role: "Associate member", type: i === 1 ? "Affiliate member" : "Associate member", tags: i === 0 ? ["Sponsor contact"] : ["Social member"],
+  extra: i < 2 ? { feesPaid: "Yes", amountPaid: "25", paymentDate: date(2026, 11, 2 + i * 5), paymentMethod: "Bank transfer" } : { feesPaid: "No" } });
 
 // Three deliberate duplicates, so the merge tool has something to find
 const dupOf = (src: Member, first: string, change: Record<string, string>) => {
