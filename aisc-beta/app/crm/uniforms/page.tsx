@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useCrm } from "@/lib/crm/store";
 import { teamsOf, wholeClub } from "@/lib/crm/perm";
-import { LISTS } from "@/lib/crm/schema";
+import { LISTS, isPlayer } from "@/lib/crm/schema";
 import { downloadTable } from "@/lib/crm/excel";
 import { Badge, Gate, H1, MemberLink, btn, btnLight, card, fmt, fullName, input, PreviewNote } from "@/components/crm/ui";
 
@@ -19,7 +19,7 @@ function Uniforms() {
   const [form, setForm] = useState({ memberId: "", item: ITEMS[0], size: "M", date: new Date().toISOString().slice(0, 10) });
   const byId = new Map(members.map((m) => [m.id, m]));
   const shown = mine.filter((i) => !onlyOut || !i.returned).sort((a, b) => b.date.localeCompare(a.date));
-  const needs = people.filter((m) => m.f.loginRole === "Player" && !mine.some((i) => i.memberId === m.id && !i.returned));
+  const needs = people.filter((m) => isPlayer(m) && !mine.some((i) => i.memberId === m.id && !i.returned));
 
   const counts = new Map<string, number>();
   for (const i of mine.filter((x) => !x.returned)) counts.set(`${i.item}|${i.size}`, (counts.get(`${i.item}|${i.size}`) ?? 0) + 1);

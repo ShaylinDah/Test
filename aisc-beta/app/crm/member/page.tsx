@@ -145,6 +145,84 @@ function RolesPanel({ m }: { m: Member }) {
   );
 }
 
+
+// Links junior and youth players to a parent account, so the parent sees them on their dashboard and profile.
+// The link is kept on the parent's record ("Linked children (usernames)").
+function FamilyPanel({ m }: { m: Member }) {
+  const { members, update } = useCrm();
+  const [pick, setPick] = useState("");
+  const roles = rolesOf(m);
+  const parent = roles.includes("Parent");
+  const young = roles.some((r) => r === "Junior player" || r === "Youth player");
+  useEffect(() => { setPick(""); }, [m.id]);
+  if (!parent && !young) return null;
+  const kidsOf = (p: Member) => splitList(p.f.children);
+  const setKids = (p: Member, list: string[], note: string) => update(p.id, { children: list.join(", ") }, note);
+  const isYoung = (x: Member) => rolesOf(x).some((r) => r === "Junior player" || r === "Youth player");
+
+  if (parent) {
+    const linked = members.filter((x) => kidsOf(m).map((k) => k.toLowerCase()).includes(x.f.username.toLowerCase()));
+    const choices = members.filter((x) => isYoung(x) && !linked.includes(x)).sort((a, b) => fullName(a).localeCompare(fullName(b)));
+    return (
+      <div className="mt-4 border-t border-club-900/10 pt-4" data-panel="family">
+        <p className="text-sm font-semibold">Linked children</p>
+        <ul className="mt-2 divide-y divide-club-900/10 rounded-xl border border-club-900/10">
+          {linked.map((k) => (
+            <li key={k.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm">
+              <Link href={`/crm/member/?id=${encodeURIComponent(k.id)}`} className="font-semibold hover:underline">{fullName(k)}</Link>
+              <span className="text-club-900/60">{rolesOf(k).find((r) => r.endsWith("player"))}{k.f.team && `, ${k.f.team}`}</span>
+              <button type="button" className="ml-auto text-xs font-semibold text-accent-600 hover:underline"
+                onClick={() => setKids(m, kidsOf(m).filter((u) => u.toLowerCase() !== k.f.username.toLowerCase()), `Unlinked child ${fullName(k)}`)}>Unlink</button>
+            </li>
+          ))}
+          {linked.length === 0 && <li className="px-3 py-2 text-sm text-club-900/60">No children linked yet.</li>}
+        </ul>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <select className={`${input} !mt-0 min-w-0 flex-1`} aria-label="Junior or youth player to link" value={pick} onChange={(e) => setPick(e.target.value)}>
+            <option value="">Link a junior or youth player…</option>
+            {choices.map((x) => <option key={x.id} value={x.id}>{fullName(x)} ({rolesOf(x).find((r) => r.endsWith("player"))}{x.f.team && `, ${x.f.team}`})</option>)}
+          </select>
+          <button type="button" className={btn} disabled={!pick} onClick={() => {
+            const k = members.find((x) => x.id === pick); if (!k) return;
+            setKids(m, [...kidsOf(m), k.f.username], `Linked child ${fullName(k)}`); setPick("");
+          }}>Link</button>
+        </div>
+        <p className="mt-2 text-xs text-club-900/60">A parent sees each linked child on their dashboard, and can open their profile, medical details and member card.</p>
+      </div>
+    );
+  }
+
+  const parents = members.filter((p) => kidsOf(p).map((k) => k.toLowerCase()).includes(m.f.username.toLowerCase()));
+  const choices = members.filter((p) => rolesOf(p).includes("Parent") && !parents.includes(p)).sort((a, b) => fullName(a).localeCompare(fullName(b)));
+  return (
+    <div className="mt-4 border-t border-club-900/10 pt-4" data-panel="family">
+      <p className="text-sm font-semibold">Parent accounts</p>
+      <ul className="mt-2 divide-y divide-club-900/10 rounded-xl border border-club-900/10">
+        {parents.map((p) => (
+          <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm">
+            <Link href={`/crm/member/?id=${encodeURIComponent(p.id)}`} className="font-semibold hover:underline">{fullName(p)}</Link>
+            <span className="text-club-900/60">{p.f.username}</span>
+            <button type="button" className="ml-auto text-xs font-semibold text-accent-600 hover:underline"
+              onClick={() => setKids(p, kidsOf(p).filter((u) => u.toLowerCase() !== m.f.username.toLowerCase()), `Unlinked child ${fullName(m)}`)}>Unlink</button>
+          </li>
+        ))}
+        {parents.length === 0 && <li className="px-3 py-2 text-sm text-club-900/60">Not linked to a parent account yet.</li>}
+      </ul>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <select className={`${input} !mt-0 min-w-0 flex-1`} aria-label="Parent account to link" value={pick} onChange={(e) => setPick(e.target.value)}>
+          <option value="">Link to a parent account…</option>
+          {choices.map((p) => <option key={p.id} value={p.id}>{fullName(p)} ({p.f.username})</option>)}
+        </select>
+        <button type="button" className={btn} disabled={!pick} onClick={() => {
+          const p = members.find((x) => x.id === pick); if (!p) return;
+          setKids(p, [...kidsOf(p), m.f.username], `Linked child ${fullName(m)}`); setPick("");
+        }}>Link</button>
+      </div>
+      <p className="mt-2 text-xs text-club-900/60">Only people with the Parent role are listed. A child can be linked to more than one parent.</p>
+    </div>
+  );
+}
+
 function AccessPanel({ m }: { m: Member }) {
   const { user, members, grants, editGrants, folders, setGrant, setEditGrant, setPaused } = useCrm();
   const [pick, setPick] = useState("");
@@ -178,7 +256,7 @@ function AccessPanel({ m }: { m: Member }) {
   return (
     <section className={`${card} mb-4`}>
       <h2 className="font-bold">Account and access</h2>
-      <div className="mt-3 border-b border-club-900/10 pb-4"><RolesPanel m={m} /></div>
+      <div className="mt-3 border-b border-club-900/10 pb-4"><RolesPanel m={m} /><FamilyPanel m={m} /></div>
       <div className="mt-4 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <div>
           <p className="text-sm font-semibold">Sign-in</p>

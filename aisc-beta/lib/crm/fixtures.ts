@@ -94,7 +94,7 @@ for (const [team, count, female, age, type] of sizes) {
     const youngFemale = junior && r() < 0.4;
     const tags = [team.startsWith("Juniors") ? "Junior" : team.startsWith("Youth") ? "Youth" : "Senior"];
     if (i === 0) tags.push("Team captain");
-    const m = person({ team, female: female || youngFemale, age, role: "Player", type, tags,
+    const m = person({ team, female: female || youngFemale, age, role: team.startsWith("Juniors") ? "Junior player" : team.startsWith("Youth") ? "Youth player" : "Player", type, tags,
       extra: junior ? { school: pick(schools) } : {} });
     if (i === 1) { m.f.position = "Goalkeeper"; m.f.tags += ", Goalkeeper"; }
     if (r() < 0.12) { m.f.medical = pick(["Asthma, carries an inhaler", "Peanut allergy, EpiPen in bag", "Previous knee injury, strapping before games"]); m.f.tags += ", Medical alert"; }

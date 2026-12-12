@@ -77,6 +77,8 @@ export const ADMIN_LOCKED: Area[] = ["members", "roles"];
 const own = (areas: Area[], extra: Partial<RoleAccess> = {}): RoleAccess => ({ areas, club: false, photos: false, docs: false, committee: false, ...extra });
 export const DEFAULT_ACCESS: Record<Role, RoleAccess> = {
   Player: own(["photos", "files"]),
+  "Youth player": own(["photos", "files"]),
+  "Junior player": own(["photos", "files"]),
   Coach: own(["members", "teams", "attendance", "messages", "reports", "photos", "files"]),
   Manager: own(["members", "teams", "attendance", "messages", "reports", "uniforms", "photos", "files"]),
   "Life Member": own(["photos", "files"], { photos: true }),

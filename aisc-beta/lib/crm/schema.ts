@@ -1,7 +1,10 @@
 // Member fields. Headers match the "Members" sheet of AISC-Member-Import-Sheet.xlsx exactly,
 // so the same file can be imported and exported.
 
-export const ROLES = ["Admin", "Executive", "Manager", "Coach", "Non-playing member (volunteer)", "Associate member", "Life Member", "Parent", "Player"] as const;
+export const ROLES = ["Admin", "Executive", "Manager", "Coach", "Non-playing member (volunteer)", "Associate member", "Life Member", "Parent", "Player", "Youth player", "Junior player"] as const;
+/** The three player roles. A squad is everyone whose main role is one of these. */
+export const PLAYER_ROLES: readonly string[] = ["Player", "Youth player", "Junior player"];
+export const isPlayer = (m: { f: Record<string, string> }) => PLAYER_ROLES.includes(m.f.loginRole);
 export type Role = (typeof ROLES)[number];
 
 export const TEAMS = ["Premier Intercity Men", "Premier Intercity Reserve Men", "Division 1 Men", "Division 3 Men A", "Division 3 Men B", "Premier Intercity Reserve Women", "Division 1 Women", "Youth U18", "Juniors Year 5 to 8", "Juniors Year 1 to 4"] as const;

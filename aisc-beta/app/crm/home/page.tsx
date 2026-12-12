@@ -5,7 +5,7 @@ import { useCrm } from "@/lib/crm/store";
 import { canUse, childrenOf, has, rolesOf } from "@/lib/crm/perm";
 import { alertsFor } from "@/lib/crm/alerts";
 import { attendance, dmy } from "@/lib/crm/util";
-import { splitList, TEAMS } from "@/lib/crm/schema";
+import { splitList, TEAMS, isPlayer, PLAYER_ROLES } from "@/lib/crm/schema";
 import type { Member } from "@/lib/crm/types";
 import { ASSOCIATE_FEE, events, keyDates, posts, results, teams, thisWeekend } from "@/lib/data";
 import { Badge, Bars, MemberLink, btn, btnLight, card, fmt, fullName } from "@/components/crm/ui";
@@ -22,6 +22,8 @@ const VIEWS: { role: string; slug: string; label: string }[] = [
   { role: "Life Member", slug: "life", label: "Life Member" },
   { role: "Parent", slug: "parent", label: "Parent" },
   { role: "Player", slug: "player", label: "Player" },
+  { role: "Youth player", slug: "youth", label: "Youth player" },
+  { role: "Junior player", slug: "junior", label: "Junior player" },
 ];
 const storeKey = (id: string) => `aisc-crm-dash-${id}`;
 
@@ -74,7 +76,7 @@ export default function Home() {
         {active?.slug === "admin" && <AdminDash />}
         {active?.slug === "executive" && <ExecDash u={user} />}
         {(active?.slug === "coach" || active?.slug === "manager") && <TeamDash u={user} manager={active.slug === "manager"} />}
-        {active?.slug === "player" && <PlayerDash m={user} />}
+        {(active?.slug === "player" || active?.slug === "youth" || active?.slug === "junior") && <PlayerDash m={user} />}
         {active?.slug === "parent" && <ParentDash u={user} />}
         {active?.slug === "volunteer" && <VolunteerDash u={user} />}
         {active?.slug === "life" && <LifeDash u={user} />}
@@ -90,6 +92,8 @@ const blurb: Record<string, string> = {
   coach: "Your team: the next game, training, who's turning up and who's available.",
   manager: "Your team: games, training, availability, and the kit that's out.",
   player: "Your games, training, fees and gear, plus news from the club.",
+  youth: "Your games, training, fees and gear, plus news from the club.",
+  junior: "Your games, training and gear, plus news from the club.",
   parent: "Each of your children: next games, training, attendance and fees.",
   volunteer: "Your jobs and what's coming up at the club.",
   life: "Club news and events, and your life membership card.",
@@ -302,7 +306,7 @@ function AdminDash() {
   const active = members.filter((m) => m.f.status === "Active");
   const isNew = (m: Member) => splitList(m.f.tags).includes("New for 2027");
   const fresh = members.filter(isNew);
-  const players = active.filter((m) => rolesOf(m).includes("Player"));
+  const players = active.filter((m) => rolesOf(m).some((r) => PLAYER_ROLES.includes(r)));
   const paid = players.filter((m) => m.f.feesPaid === "Yes").length;
   const owing = members.filter((m) => m.f.feesPaid === "No").length;
   const roleRows = VIEWS.map((v) => ({ label: v.label, value: active.filter((m) => rolesOf(m).includes(v.role)).length })).filter((r) => r.value > 0);
@@ -323,7 +327,7 @@ function AdminDash() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel title="Players per team" className="lg:col-span-2" action={<Link href="/crm/teams/" className={panelLink}>Team Builder →</Link>}>
-          <Bars rows={TEAMS.map((t) => ({ label: t, value: members.filter((m) => m.f.team === t && m.f.loginRole === "Player").length }))} />
+          <Bars rows={TEAMS.map((t) => ({ label: t, value: members.filter((m) => m.f.team === t && isPlayer(m)).length }))} />
         </Panel>
         <Panel title="Members by role"><Donut rows={roleRows} /></Panel>
       </div>
@@ -395,7 +399,7 @@ function TeamDash({ u, manager }: { u: Member; manager: boolean }) {
   const { members, sessions, issues, outbox } = useCrm();
   const t = u.f.team;
   if (!t) return <div className={card}><p className="font-bold">No team yet</p><p className="mt-1 text-sm text-club-900/70">An admin needs to put you on a team before your team dashboard fills in.</p></div>;
-  const squad = members.filter((m) => m.f.team === t && m.f.loginRole === "Player");
+  const squad = members.filter((m) => m.f.team === t && isPlayer(m));
   const mine = sessions.filter((s) => s.team === t).sort((a, b) => b.date.localeCompare(a.date));
   const last = mine[0];
   const avg = mine.length ? Math.round(mine.reduce((a, s) => a + s.present.length, 0) / mine.length / Math.max(1, squad.length) * 100) : null;
@@ -483,7 +487,7 @@ function PlayerCards({ m, compact }: { m: Member; compact?: boolean }) {
 
 function PlayerDash({ m }: { m: Member }) {
   const { members } = useCrm();
-  const mates = members.filter((x) => x.f.team === m.f.team && x.id !== m.id && x.f.loginRole === "Player");
+  const mates = members.filter((x) => x.f.team === m.f.team && x.id !== m.id && isPlayer(x));
   return (
     <div className="space-y-4">
       <PlayerCards m={m} />

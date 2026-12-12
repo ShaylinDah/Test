@@ -3,7 +3,7 @@ import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
 import { teamsOf, wholeClub } from "@/lib/crm/perm";
-import { TEAMS } from "@/lib/crm/schema";
+import { TEAMS, isPlayer } from "@/lib/crm/schema";
 import { attendance } from "@/lib/crm/util";
 import { downloadTable } from "@/lib/crm/excel";
 import type { Session } from "@/lib/crm/types";
@@ -17,7 +17,7 @@ function Attendance() {
   const today = new Date().toISOString().slice(0, 10);
   const [edit, setEdit] = useState<Session | null>(sp.get("new") ? { id: `s${Date.now()}`, team, kind: "Training", date: today, present: [] } : null);
 
-  const squad = useMemo(() => members.filter((m) => m.f.team === team && m.f.loginRole === "Player").sort((a, b) => a.f.firstName.localeCompare(b.f.firstName)), [members, team]);
+  const squad = useMemo(() => members.filter((m) => m.f.team === team && isPlayer(m)).sort((a, b) => a.f.firstName.localeCompare(b.f.firstName)), [members, team]);
   const list = sessions.filter((s) => s.team === team).sort((a, b) => b.date.localeCompare(a.date));
 
   if (!teams.length) return <div className={card}>You aren&apos;t set as the coach or manager of a team yet.</div>;

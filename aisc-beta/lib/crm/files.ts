@@ -65,7 +65,7 @@ export function allFolders(custom: Folder[], meta: Record<string, Partial<Folder
 // (defaults agreed with the club on 2 Dec 2026). Everyone sees their own team's folders.
 export function myTeams(u: Member, all: Member[]): string[] {
   const t = new Set<string>();
-  if (u.f.team && has(u, "Coach", "Manager", "Player")) t.add(u.f.team);
+  if (u.f.team && has(u, "Coach", "Manager", "Player", "Youth player", "Junior player")) t.add(u.f.team);
   for (const c of childrenOf(u, all)) if (c.f.team) t.add(c.f.team);
   return [...t];
 }
