@@ -92,6 +92,8 @@ type Ctx = Data & {
   declineSignup: (id: string) => void;
   sendInvite: (memberId: string) => void;
   acceptInvite: (username: string) => Member | null;
+  /** Answers from the public Join form, added to New sign-ups in this browser. */
+  addSignup: (s: Omit<Signup, "id" | "date" | "status">) => void;
 };
 const C = createContext<Ctx | null>(null);
 
@@ -374,7 +376,12 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
     return m;
   };
 
-  const value: Ctx = { ...data, signups: data.signups ?? [], invites: data.invites ?? {}, addMember, declineSignup, sendInvite, acceptInvite, lineups: data.lineups ?? [], saveLineup, ready, user, login, logout, reset, update, setTeam, merge, saveSession, issue, toggleReturned, send, importMembers, addTag, addFile, deleteFile, setGrant, setPaused, myGrants, myEditGrants, folders, updateFile, deleteFiles, saveFolder, setEditGrant, saveRoleAccess };
+  const addSignup: Ctx["addSignup"] = (s) => mutate((d) => {
+    d.signups = [{ ...s, id: `j${Date.now()}`, date: today(), status: "new" }, ...(d.signups ?? [])];
+    return d;
+  });
+
+  const value: Ctx = { ...data, signups: data.signups ?? [], invites: data.invites ?? {}, addSignup, addMember, declineSignup, sendInvite, acceptInvite, lineups: data.lineups ?? [], saveLineup, ready, user, login, logout, reset, update, setTeam, merge, saveSession, issue, toggleReturned, send, importMembers, addTag, addFile, deleteFile, setGrant, setPaused, myGrants, myEditGrants, folders, updateFile, deleteFiles, saveFolder, setEditGrant, saveRoleAccess };
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

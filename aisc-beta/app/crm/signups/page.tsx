@@ -11,8 +11,19 @@ const split = (name: string) => { const p = name.trim().split(/\s+/); return { f
 
 function roleFor(s: Signup) {
   if (s.kind === "associate") return "Associate member";
-  if (s.kind === "youth") return (s.ageGroup ?? "").startsWith("Junior") || (s.teams ?? "").startsWith("Juniors") ? "Junior player" : "Youth player";
+  if (s.kind === "youth") return /youth/i.test(`${s.ageGroup} ${s.teams}`) ? "Youth player" : "Junior player";
   return "Player";
+}
+// The Join form's team names don't always match the member database's, so match on what they say.
+function teamFor(s: Signup) {
+  const all = TEAMS as readonly string[];
+  const named = (s.teams ?? "").split(",").map((t) => t.trim()).find((t) => all.includes(t));
+  if (named) return named;
+  const text = `${s.ageGroup ?? ""} ${s.teams ?? ""}`;
+  if (/youth|u18/i.test(text)) return "Youth U18";
+  if (/year 1 to 4|fun sticks/i.test(text)) return "Juniors Year 1 to 4";
+  if (/year 5 to 8|kiwi sticks/i.test(text)) return "Juniors Year 5 to 8";
+  return "";
 }
 const typeFor = (role: string) => (role === "Associate member" ? "Associate member" : YOUNG.includes(role) ? "Junior playing member" : role === "Player" ? "Playing member" : "Non-playing member");
 
@@ -36,7 +47,7 @@ function InviteStatus({ m }: { m?: Member }) {
 function SignupCard({ s, onDone }: { s: Signup; onDone: (t: string) => void }) {
   const { addMember, declineSignup, members } = useCrm();
   const [role, setRole] = useState(roleFor(s));
-  const [team, setTeam] = useState((TEAMS as readonly string[]).includes(s.teams ?? "") ? s.teams! : "");
+  const [team, setTeam] = useState(teamFor(s));
   const young = YOUNG.includes(role);
   const who = young && s.playerName ? s.playerName : s.name;
   const byId = (id?: string) => members.find((m) => m.id === id);
@@ -187,7 +198,7 @@ function SignupsTool() {
       </div>
       <div className="mt-6"><AddOne /></div>
       <p className="mt-4 text-sm text-club-900/70">Adding lots of people at once, such as at the start of the season? Use <Link href="/crm/data/" className="font-semibold text-club-700 underline">Import and export</Link>, then send each person their invite from their profile.</p>
-      <PreviewNote>No emails are really sent. Each invite is shown in Messages instead, and you can open the sign-in link here to see what the new member sees. In the real system the Join form answers arrive here automatically.</PreviewNote>
+      <PreviewNote>No emails are really sent. Each invite is shown in Messages instead, and you can open the sign-in link here to see what the new member sees. Answers sent from the Join form on this browser show up here too. In the real system every Join form arrives here automatically.</PreviewNote>
     </>
   );
 }

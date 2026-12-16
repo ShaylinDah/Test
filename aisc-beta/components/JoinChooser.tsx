@@ -4,6 +4,7 @@
 // Answers go to Netlify Forms ("join"), which emails them to the address set in Netlify (JOIN_EMAIL until AISC decides).
 import { useEffect, useState } from "react";
 import { teams, ASSOCIATE_FEE, JOIN_EMAIL } from "@/lib/data";
+import { useCrm } from "@/lib/crm/store";
 
 type Sport = "hockey" | "cricket" | "netball";
 type Age = { label: string; youth?: boolean; ask?: boolean; comps: { label: string; groups: string[] }[] };
@@ -70,6 +71,7 @@ export default function JoinChooser() {
   const [positions, setPositions] = useState<string[]>([]);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [assoc, setAssoc] = useState(false);
+  const { addSignup } = useCrm();
   // /join/?type=associate opens straight on the associate form (linked from the fees box).
   useEffect(() => { if (new URLSearchParams(window.location.search).get("type") === "associate") setAssoc(true); }, []);
 
@@ -107,11 +109,21 @@ export default function JoinChooser() {
     e.preventDefault();
     setState("sending");
     const data = new FormData(e.currentTarget);
+    const get = (k: string) => String(data.get(k) ?? "").trim() || undefined;
+    // Preview: the answers also go straight into the member area's New sign-ups list (this browser only).
+    addSignup({
+      kind: assoc ? "associate" : youth ? "youth" : "player",
+      sport: assoc ? "Associate member (not playing)" : SPORTS.find((s) => s.key === sport)?.label ?? "",
+      ageGroup: assoc ? undefined : age?.label, competition: comp?.label, teams: picked.join(", ") || undefined, position: positions.join(", ") || undefined,
+      name: get("name") ?? "", email: get("email") ?? "", phone: get("phone") ?? "",
+      playerName: get("player-name"), playerAge: get("player-age"), connection: get("connection"), message: get("message"),
+    });
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
     try {
       const res = await fetch("/__forms.html", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(data as unknown as Record<string, string>).toString() });
-      setState(res.ok ? "sent" : "error");
+      setState(res.ok || local ? "sent" : "error");
     } catch {
-      setState("error");
+      setState(local ? "sent" : "error");
     }
   }
 
