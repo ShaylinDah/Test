@@ -118,13 +118,12 @@ export default function JoinChooser() {
       name: get("name") ?? "", email: get("email") ?? "", phone: get("phone") ?? "",
       playerName: get("player-name"), playerAge: get("player-age"), connection: get("connection"), message: get("message"),
     });
-    const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
     try {
-      const res = await fetch("/__forms.html", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(data as unknown as Record<string, string>).toString() });
-      setState(res.ok || local ? "sent" : "error");
+      await fetch("/__forms.html", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(data as unknown as Record<string, string>).toString() });
     } catch {
-      setState(local ? "sent" : "error");
+      // The answers are already saved in New sign-ups, so the person still sees that it worked.
     }
+    setState("sent");
   }
 
   const input = "mt-1 w-full rounded-xl border border-club-900/20 bg-white px-4 py-3 text-base outline-none focus:border-club-900 focus:ring-2 focus:ring-accent-400";
@@ -132,10 +131,11 @@ export default function JoinChooser() {
   if (state === "sent") {
     return (
       <div className="rounded-3xl border border-club-900/10 bg-white p-6 shadow-xl shadow-club-900/5 sm:p-8" role="status">
-        <p className="text-2xl font-extrabold [font-family:var(--font-archivo)]">Thanks, your answers are with AISC.</p>
+        <p className="text-2xl font-extrabold [font-family:var(--font-archivo)]">Thanks, your application has been sent.</p>
+        <p className="mt-2 text-club-900/70">It&apos;s now waiting for a club admin to approve it. Once it&apos;s approved, you&apos;ll get a welcome email with your username and a link to sign in to the AISC member area. There&apos;s no password to set up.</p>
         <p className="mt-2 text-club-900/70">{assoc
-          ? `Someone from the club will reply within a few days with the Code of Conduct to sign and how to pay the $${ASSOCIATE_FEE} associate fee.`
-          : "Someone from the club will reply within a few days with the next steps, including how to register on PlayHQ and pay fees."}</p>
+          ? `The club will also send you the Code of Conduct to sign and how to pay the $${ASSOCIATE_FEE} associate fee.`
+          : youth ? "The login is yours as the parent or guardian, and your child is linked to it." : "The club will also be in touch about registering on PlayHQ and paying fees."}</p>
       </div>
     );
   }
