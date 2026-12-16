@@ -282,8 +282,8 @@ function Check({ label, date, years, expiry }: { label: string; date?: string; y
 }
 
 function Alerts({ u }: { u: Member }) {
-  const { members, issues } = useCrm();
-  const list = alertsFor(u, members, issues);
+  const { members, issues, signups } = useCrm();
+  const list = alertsFor(u, members, issues, signups.filter((x) => x.status === "new").length);
   const dot = { red: "bg-accent-400", gold: "bg-amber-500", grey: "bg-club-900/30" };
   if (!list.length) return <p className="text-sm text-club-900/60">Nothing needs you right now.</p>;
   return (

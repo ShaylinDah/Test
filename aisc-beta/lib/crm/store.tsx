@@ -2,17 +2,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import sheet from "./sheet-data.json";
 import { sampleMembers, sampleSessions, sampleIssues } from "./fixtures";
-import { headerToKey, splitList } from "./schema";
-import type { Account, Issue, Lineup, Member, Message, Session } from "./types";
+import { headerToKey, makeUsername, splitList } from "./schema";
+import { sampleSignups } from "./signups";
+import type { Account, Invite, Issue, Lineup, Member, Message, Session, Signup } from "./types";
 import { setRoleAccess, type RoleAccess } from "./perm";
 import { allFolders, sampleFiles, type ClubFile, type FileLog, type Folder } from "./files";
 
 const KEY = "aisc-crm-preview-v1";
 const USER_KEY = "aisc-crm-preview-user";
 // Changes whenever the member sheet is re-imported or the sample members change.
-const DATA_VERSION = `roles9-v2|${sheet.importedAt}|${sheet.accounts.length}|${sampleMembers.length}|${sampleFiles.length}`;
+const DATA_VERSION = `roles9-v3|${sheet.importedAt}|${sheet.accounts.length}|${sampleMembers.length}|${sampleFiles.length}`;
 
-type Data = { members: Member[]; sessions: Session[]; issues: Issue[]; outbox: Message[]; accounts: Account[]; extraTags: string[]; files: ClubFile[]; fileLog: FileLog[]; grants: Record<string, string[]>; editGrants: Record<string, string[]>; customFolders: Folder[]; folderMeta: Record<string, Partial<Folder>>; roleAccess: Record<string, RoleAccess>; accessLog: { date: string; by?: string; text: string }[]; lineups?: Lineup[] };
+type Data = { members: Member[]; sessions: Session[]; issues: Issue[]; outbox: Message[]; accounts: Account[]; extraTags: string[]; files: ClubFile[]; fileLog: FileLog[]; grants: Record<string, string[]>; editGrants: Record<string, string[]>; customFolders: Folder[]; folderMeta: Record<string, Partial<Folder>>; roleAccess: Record<string, RoleAccess>; accessLog: { date: string; by?: string; text: string }[]; lineups?: Lineup[]; signups?: Signup[]; invites?: Record<string, Invite> };
 
 export function rowToFields(row: Record<string, string>) {
   const f: Record<string, string> = {};
@@ -43,6 +44,8 @@ function initial(): Data {
     folderMeta: {},
     roleAccess: {},
     accessLog: [],
+    signups: structuredClone(sampleSignups),
+    invites: {},
   };
 }
 
@@ -51,6 +54,7 @@ export async function sha256(s: string) {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 const today = () => new Date().toISOString().slice(0, 10);
+const rolesOfLite = (m: Member) => [m.f.loginRole, ...splitList(m.f.otherRoles)].filter(Boolean);
 
 type Ctx = Data & {
   ready: boolean;
@@ -81,6 +85,13 @@ type Ctx = Data & {
   saveRoleAccess: (role: string, access: RoleAccess | null, note: string) => void;
   lineups: Lineup[];
   saveLineup: (l: Lineup) => void;
+  signups: Signup[];
+  invites: Record<string, Invite>;
+  /** Creates a member (and a parent account for juniors and youth), then emails a sign-in invite. Returns the username invited. */
+  addMember: (f: Record<string, string>, parent?: Record<string, string>, signupId?: string) => string;
+  declineSignup: (id: string) => void;
+  sendInvite: (memberId: string) => void;
+  acceptInvite: (username: string) => Member | null;
 };
 const C = createContext<Ctx | null>(null);
 
@@ -112,6 +123,7 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
   const login = useCallback(async (username: string, password: string) => {
     const u = username.trim().toLowerCase();
     const acct = data.accounts.find((a) => a.username.toLowerCase() === u);
+    if (!acct && data.invites && Object.keys(data.invites).some((k) => k.toLowerCase() === u)) return "This new member signs in with the link from their welcome email. In this preview, an admin can open it again from New sign-ups.";
     if (!acct) return data.accounts.length ? "We couldn't find that username." : "No test logins are loaded yet.";
     if ((await sha256(password)) !== acct.hash) return "That password doesn't match.";
     const m = data.members.find((x) => x.f.username.toLowerCase() === u);
@@ -120,7 +132,7 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
     setUserId(m.id);
     try { localStorage.setItem(USER_KEY, m.id); } catch {}
     return null;
-  }, [data.accounts, data.members]);
+  }, [data.accounts, data.members, data.invites]);
 
   const logout = useCallback(() => { setUserId(null); try { localStorage.removeItem(USER_KEY); } catch {} }, []);
   const reset = useCallback(() => { try { localStorage.removeItem(KEY); } catch {} setData(initial()); }, []);
@@ -288,7 +300,81 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
   });
   // Keep the permission checks in step with the saved role settings (set during render so every page sees it).
   setRoleAccess(data.roleAccess);
-  const value: Ctx = { ...data, lineups: data.lineups ?? [], saveLineup, ready, user, login, logout, reset, update, setTeam, merge, saveSession, issue, toggleReturned, send, importMembers, addTag, addFile, deleteFile, setGrant, setPaused, myGrants, myEditGrants, folders, updateFile, deleteFiles, saveFolder, setEditGrant, saveRoleAccess };
+  // ---- New members and sign-in invites ----
+  const nextNumber = (d: Data) => {
+    const nums = d.members.map((m) => Number(m.f.username.slice(-3))).filter((n) => n > 0 && n < 900);
+    return Math.max(0, ...nums) + 1;
+  };
+  const inviteMail = (d: Data, m: Member, to: string, forChild?: Member) => {
+    const first = m.f.preferredName || m.f.firstName;
+    const old = d.invites?.[m.f.username];
+    d.invites = { ...(d.invites ?? {}), [m.f.username]: { username: m.f.username, to, sent: new Date().toISOString(), count: (old?.count ?? 0) + 1, accepted: old?.accepted } };
+    d.outbox.unshift({
+      id: `m${Date.now()}${Math.random().toString(36).slice(2, 5)}`, date: new Date().toISOString(), from: by ?? "AISC", to: `${first} ${m.f.lastName} <${to}>`, recipients: 1,
+      subject: old ? "Your AISC sign-in link (sent again)" : "Welcome to AISC: your member login",
+      body: `Kia ora ${first},\n\nWelcome to the Auckland Indian Sports Club${forChild ? `. ${forChild.f.firstName} is now set up as a ${forChild.f.loginRole.toLowerCase()}, and they're linked to your login` : ""}.\n\nYour username is ${m.f.username}. Open the link below to sign in to the member area. You won't need a password: each time you sign in, we email you a link like this one.\n\n[Sign in to the AISC member area]\n\nIf you weren't expecting this, you can ignore it.`,
+    });
+    m.history.push({ date: today(), text: `Sign-in invite ${old ? "sent again" : "sent"} to ${to}`, by });
+  };
+  const makeMember = (d: Data, username: string, f: Record<string, string>, note: string) => {
+    const m: Member = { id: username, f: { status: "Active", memberSince: "2027", seasons: "", ...f, username }, history: [{ date: today(), text: note, by }], source: "import" };
+    d.members.push(m);
+    return m;
+  };
+  const addMember: Ctx["addMember"] = (f, parent, signupId) => {
+    // Work out usernames from the current data first, so the caller gets the answer straight away.
+    const n = nextNumber(data);
+    const childName = makeUsername(f.firstName, f.lastName, n);
+    const existingParent = parent ? data.members.find((x) => x.f.email && x.f.email.toLowerCase() === (parent.email ?? "").toLowerCase()) : undefined;
+    const parentName = parent ? (existingParent?.f.username ?? makeUsername(parent.firstName, parent.lastName, n + 1)) : "";
+    mutate((d) => {
+      const via = signupId ? "Approved from the Join form" : "Added by an admin";
+      const m = makeMember(d, childName, { ...f, tags: [f.tags, "New for 2027"].filter(Boolean).join(", ") }, via);
+      let p: Member | undefined;
+      if (parent) {
+        p = d.members.find((x) => x.f.username === parentName);
+        if (p) {
+          if (!rolesOfLite(p).includes("Parent")) p.f.otherRoles = [p.f.otherRoles, "Parent"].filter(Boolean).join(", ");
+        } else p = makeMember(d, parentName, { ...parent, loginRole: "Parent", membershipType: "Non-playing member" }, `${via} (parent of ${f.firstName} ${f.lastName})`);
+        p.f.children = [...splitList(p.f.children), m.f.username].join(", ");
+        p.history.push({ date: today(), text: `Linked to child ${f.firstName} ${f.lastName}`, by });
+        m.f.guardianName = `${p.f.firstName} ${p.f.lastName}`; m.f.guardianEmail = p.f.email; m.f.guardianMobile = p.f.mobile ?? "";
+      }
+      const target = p ?? m;
+      inviteMail(d, target, target.f.email, p ? m : undefined);
+      if (signupId) {
+        const s = d.signups?.find((x) => x.id === signupId);
+        if (s) Object.assign(s, { status: "approved", memberId: m.id, parentId: p?.id, decidedBy: by, decided: today() });
+      }
+      return d;
+    });
+    return parent ? parentName : childName;
+  };
+  const declineSignup: Ctx["declineSignup"] = (id) => mutate((d) => {
+    const s = d.signups?.find((x) => x.id === id);
+    if (s) Object.assign(s, { status: "declined", decidedBy: by, decided: today() });
+    return d;
+  });
+  const sendInvite: Ctx["sendInvite"] = (memberId) => mutate((d) => {
+    const m = d.members.find((x) => x.id === memberId);
+    if (m?.f.email) inviteMail(d, m, m.f.email);
+    return d;
+  });
+  const acceptInvite: Ctx["acceptInvite"] = (username) => {
+    const m = data.members.find((x) => x.f.username.toLowerCase() === username.toLowerCase());
+    if (!m || !data.invites?.[m.f.username] || m.f.paused === "Yes") return null;
+    mutate((d) => {
+      const inv = d.invites?.[m.f.username];
+      if (inv && !inv.accepted) inv.accepted = new Date().toISOString();
+      d.members.find((x) => x.id === m.id)?.history.push({ date: today(), text: "Signed in for the first time from their invite" });
+      return d;
+    });
+    setUserId(m.id);
+    try { localStorage.setItem(USER_KEY, m.id); } catch {}
+    return m;
+  };
+
+  const value: Ctx = { ...data, signups: data.signups ?? [], invites: data.invites ?? {}, addMember, declineSignup, sendInvite, acceptInvite, lineups: data.lineups ?? [], saveLineup, ready, user, login, logout, reset, update, setTeam, merge, saveSession, issue, toggleReturned, send, importMembers, addTag, addFile, deleteFile, setGrant, setPaused, myGrants, myEditGrants, folders, updateFile, deleteFiles, saveFolder, setEditGrant, saveRoleAccess };
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

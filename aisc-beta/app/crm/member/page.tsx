@@ -146,6 +146,24 @@ function RolesPanel({ m }: { m: Member }) {
 }
 
 
+// Sign-in invite for new members: who it went to, whether they've used it, and a resend button.
+function InviteRow({ m }: { m: Member }) {
+  const { invites, accounts, sendInvite } = useCrm();
+  const inv = invites[m.f.username];
+  const hasLogin = accounts.some((a) => a.username.toLowerCase() === m.f.username.toLowerCase());
+  if (!inv && hasLogin) return null;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2 text-sm" data-invite-row>
+      <span className="font-semibold">Invite:</span>
+      {inv?.accepted ? <Badge>Signed in {fmt(inv.accepted.slice(0, 10), { day: "numeric", month: "short" })}</Badge>
+        : inv ? <Badge tone="gold">Sent to {inv.to}, not used yet</Badge> : <Badge tone="grey">Not sent yet</Badge>}
+      {!inv?.accepted && (m.f.email
+        ? <button type="button" className={btnLight} onClick={() => sendInvite(m.id)}>{inv ? "Send again" : "Send sign-in invite"}</button>
+        : <span className="text-xs text-club-900/60">Add an email address first{rolesOf(m).some((r) => r === "Junior player" || r === "Youth player") ? ", or link them to a parent" : ""}.</span>)}
+    </div>
+  );
+}
+
 // Coaches and managers can run one or more teams, separate from the team they play in.
 function StaffTeamsPanel({ m }: { m: Member }) {
   const { update } = useCrm();
@@ -306,6 +324,7 @@ function AccessPanel({ m }: { m: Member }) {
             )}
           </div>
           <p className="mt-2 text-xs text-club-900/60">Pausing stops sign-in straight away. Nothing is deleted, and unpausing restores everything.</p>
+          <InviteRow m={m} />
         </div>
         <div>
           <p className="text-sm font-semibold">Extra albums and folders</p>

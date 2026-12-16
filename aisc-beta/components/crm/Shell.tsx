@@ -22,9 +22,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const loginPage = path === "/crm/" || path === "/crm";
   const aboutPage = path?.startsWith("/crm/about");
+  const welcomePage = path?.startsWith("/crm/welcome");
 
   if (!ready) return <div className="mx-auto max-w-7xl px-4 py-20 text-club-900/50 sm:px-6">Loading…</div>;
 
+  if (welcomePage) return <>{children}</>;
   if (!user && !loginPage && !aboutPage) {
     return (
       <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
@@ -166,12 +168,12 @@ function Initials({ name, light }: { name: string; light?: boolean }) {
 }
 
 function TopBar({ title, icon, onMenu, menuBtn }: { title: string; icon: string; onMenu: () => void; menuBtn: React.RefObject<HTMLButtonElement | null> }) {
-  const { user, members, issues } = useCrm();
+  const { user, members, issues, signups } = useCrm();
   const router = useRouter();
   const [q, setQ] = useState("");
   if (!user) return null;
   const staff = canUse(user, "members");
-  const alerts = alertsFor(user, members, issues);
+  const alerts = alertsFor(user, members, issues, signups.filter((x) => x.status === "new").length);
   return (
     <div className="sticky top-[var(--hdr,74px)] z-30 border-b border-club-900/10 bg-white lg:static">
       <div className="flex items-center gap-2 px-4 py-2.5 sm:gap-3 sm:px-6 lg:px-8">

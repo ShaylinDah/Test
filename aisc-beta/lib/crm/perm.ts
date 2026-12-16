@@ -65,7 +65,7 @@ export function canEditField(rel: Rel, f: Field) {
 }
 export const visibleFields = (rel: Rel) => FIELDS.filter((f) => canSeeField(rel, f));
 
-export type Area = "dashboard" | "members" | "teams" | "attendance" | "uniforms" | "duplicates" | "reports" | "messages" | "data" | "card" | "profile" | "about" | "photos" | "files" | "news" | "fees" | "roles" | "lineup";
+export type Area = "dashboard" | "members" | "teams" | "attendance" | "uniforms" | "duplicates" | "reports" | "messages" | "data" | "card" | "profile" | "about" | "photos" | "files" | "news" | "fees" | "roles" | "lineup" | "signups";
 
 // ---- Role access settings ----
 // Each role has a list of tools it can open, plus what it can see across the club.
@@ -74,7 +74,7 @@ export type RoleAccess = { areas: Area[]; club: boolean; photos: boolean; docs: 
 /** Tools every signed-in person has, whatever their role. */
 export const ALWAYS: Area[] = ["dashboard", "card", "profile", "about"];
 /** Tools an admin can switch on or off for a role, in the order the settings page lists them. */
-export const SETTABLE: Area[] = ["lineup", "members", "messages", "news", "fees", "uniforms", "teams", "attendance", "photos", "files", "reports", "duplicates", "data", "roles"];
+export const SETTABLE: Area[] = ["lineup", "signups", "members", "messages", "news", "fees", "uniforms", "teams", "attendance", "photos", "files", "reports", "duplicates", "data", "roles"];
 /** The Admin role always keeps these, so nobody can lock the club out of its own settings. */
 export const ADMIN_LOCKED: Area[] = ["members", "roles"];
 const own = (areas: Area[], extra: Partial<RoleAccess> = {}): RoleAccess => ({ areas, club: false, photos: false, docs: false, committee: false, ...extra });

@@ -8,6 +8,7 @@ export const TOOLS: { area: Area; href: string; label: string; about: string; ic
   { area: "lineup", href: "/crm/lineup/", label: "Game day", about: "Starting line-up and bench", icon: "M4 4h16v16H4zM4 12h16M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" },
   { area: "news", href: "/crm/news/", label: "News and events", about: "Update the public pages", icon: "M5 4h11v16H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zm11 4h3v10a2 2 0 0 1-2 2M8 8h5m-5 4h5m-5 4h3" },
   { area: "messages", href: "/crm/messages/", label: "Messages", about: "Email or text a group", icon: "M4 5h16v11H8l-4 4V5z" },
+  { area: "signups", href: "/crm/signups/", label: "New sign-ups", about: "Approve new members and send their login", icon: "M15 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M8.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 8v6m3-3h-6" },
   { area: "members", href: "/crm/members/", label: "Members", about: "Find people (only admins edit records)", icon: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm13 9v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8" },
   { area: "fees", href: "/crm/fees/", label: "Membership fees", about: "Associate $25 fees and who has paid", icon: "M3 7h18v10H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 10v4m12-4v4" },
   { area: "uniforms", href: "/crm/uniforms/", label: "Uniforms and gear", about: "Kit on loan and returns", icon: "M8 4 4 7l2 3 2-1v11h8V9l2 1 2-3-4-3c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4z" },

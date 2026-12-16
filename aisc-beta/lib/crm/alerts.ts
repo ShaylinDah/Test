@@ -31,9 +31,10 @@ function checkDue(date: string | undefined, years?: number) {
 }
 
 /** What the bell and the dashboard's "Needs attention" panel show for this person. */
-export function alertsFor(u: Member, members: Member[], _issues: Issue[]): Alert[] {
+export function alertsFor(u: Member, members: Member[], _issues: Issue[], waiting = 0): Alert[] {
   const out: Alert[] = [];
   if (isAdmin(u)) {
+    if (waiting) out.push({ id: "signups", text: `${waiting} new sign-up${waiting > 1 ? "s" : ""} from the Join form to approve`, href: "/crm/signups/", tone: "red" });
     for (const e of rolesEndingSoon(members)) out.push({ id: `end-${e.m.id}-${e.role}`, text: `${name(e.m)}'s ${e.role} role ends ${nice(e.date)}`, href: `/crm/member/?id=${encodeURIComponent(e.m.id)}`, tone: "gold" });
     const owing = members.filter((m) => m.f.feesPaid === "No").length;
     if (owing) out.push({ id: "fees", text: `${owing} members still owe 2027 fees`, href: "/crm/members/?fees=No", tone: "red" });
