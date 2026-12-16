@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCrm } from "@/lib/crm/store";
-import { canUse, childrenOf, has, rolesOf } from "@/lib/crm/perm";
+import { canUse, childrenOf, has, rolesOf, teamsOf } from "@/lib/crm/perm";
 import { alertsFor } from "@/lib/crm/alerts";
 import { attendance, dmy } from "@/lib/crm/util";
 import { splitList, TEAMS, isPlayer, PLAYER_ROLES } from "@/lib/crm/schema";
@@ -397,8 +397,27 @@ function ExecDash({ u }: { u: Member }) {
 /* ---------- Coach and Manager ---------- */
 
 function TeamDash({ u, manager }: { u: Member; manager: boolean }) {
+  const mine = teamsOf(u);
+  const [pick, setPick] = useState("");
+  const t = mine.includes(pick) ? pick : mine[0];
+  return (
+    <div className="space-y-4">
+      {mine.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Your teams" data-team-tabs>
+          <span className="mr-1 text-sm font-semibold">Your teams</span>
+          {mine.map((x) => (
+            <button key={x} type="button" aria-pressed={x === t} onClick={() => setPick(x)}
+              className={`rounded-full border px-4 py-1.5 text-sm font-bold ${x === t ? "border-club-900 bg-club-900 text-white" : "border-club-900/15 bg-white hover:border-club-700"}`}>{x}</button>
+          ))}
+        </div>
+      )}
+      <OneTeam key={t} t={t} manager={manager} />
+    </div>
+  );
+}
+
+function OneTeam({ t, manager }: { t?: string; manager: boolean }) {
   const { members, sessions, issues, outbox } = useCrm();
-  const t = u.f.team;
   if (!t) return <div className={card}><p className="font-bold">No team yet</p><p className="mt-1 text-sm text-club-900/70">An admin needs to put you on a team before your team dashboard fills in.</p></div>;
   const squad = members.filter((m) => m.f.team === t && isPlayer(m));
   const mine = sessions.filter((s) => s.team === t).sort((a, b) => b.date.localeCompare(a.date));

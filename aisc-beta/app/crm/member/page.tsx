@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
 import { allRolesOf, canUse, canEditField, canSeeField, isAdmin, relation, roleEnds, roleEndsText, rolesOf, todayISO } from "@/lib/crm/perm";
-import { FIELDS, FIELD_GROUPS, LISTS, ROLES, splitList } from "@/lib/crm/schema";
+import { FIELDS, FIELD_GROUPS, LISTS, ROLES, TEAMS, splitList } from "@/lib/crm/schema";
 import { attendance } from "@/lib/crm/util";
 import { Avatar, Badge, btn, btnLight, card, fmt, fullName, input, PreviewNote } from "@/components/crm/ui";
 import { canSeeFolder, folderById, type Folder } from "@/lib/crm/files";
@@ -146,6 +146,45 @@ function RolesPanel({ m }: { m: Member }) {
 }
 
 
+// Coaches and managers can run one or more teams, separate from the team they play in.
+function StaffTeamsPanel({ m }: { m: Member }) {
+  const { update } = useCrm();
+  const [pick, setPick] = useState("");
+  useEffect(() => { setPick(""); }, [m.id]);
+  const roles = rolesOf(m);
+  const staffRoles = roles.filter((r) => r === "Coach" || r === "Manager");
+  if (!staffRoles.length) return null;
+  const list = splitList(m.f.staffTeams);
+  const set = (next: string[], note: string) => update(m.id, { staffTeams: next.join(", ") }, note);
+  const choices = TEAMS.filter((t) => !list.includes(t));
+  return (
+    <div className="mt-4 border-t border-club-900/10 pt-4" data-panel="staff-teams">
+      <p className="text-sm font-semibold">Teams they {staffRoles.length === 2 ? "coach or manage" : staffRoles[0] === "Coach" ? "coach" : "manage"}</p>
+      {list.length ? (
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {list.map((t) => (
+            <li key={t} className="inline-flex items-center gap-1 rounded-full bg-club-100 py-1 pl-3 pr-1 text-sm font-semibold text-club-900">
+              {t}
+              <button type="button" aria-label={`Remove ${t}`} className="grid h-6 w-6 place-items-center rounded-full hover:bg-club-900/10"
+                onClick={() => set(list.filter((x) => x !== t), `No longer coaches or manages ${t}`)}>×</button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1 text-sm text-club-900/60">{m.f.team ? `None added, so they run the team they're in (${m.f.team}).` : "None yet. Add the teams they run."}</p>
+      )}
+      <div className="mt-2 flex flex-wrap gap-2">
+        <select className={`${input} !mt-0 !w-full sm:!w-64`} aria-label="Add a team they coach or manage" value={pick} onChange={(e) => setPick(e.target.value)}>
+          <option value="">Add a team…</option>
+          {choices.map((t) => <option key={t}>{t}</option>)}
+        </select>
+        <button type="button" className={btnLight} disabled={!pick} onClick={() => { set([...list, pick], `Now coaches or manages ${pick}`); setPick(""); }}>Add team</button>
+      </div>
+      <p className="mt-2 text-xs text-club-900/60">This is separate from the team they play in{m.f.team ? ` (${m.f.team})` : ""}. They get the squad, attendance, line-ups, messages and team folders for every team listed.</p>
+    </div>
+  );
+}
+
 // Links junior and youth players to a parent account, so the parent sees them on their dashboard and profile.
 // The link is kept on the parent's record ("Linked children (usernames)").
 function FamilyPanel({ m }: { m: Member }) {
@@ -256,7 +295,7 @@ function AccessPanel({ m }: { m: Member }) {
   return (
     <section className={`${card} mb-4`}>
       <h2 className="font-bold">Account and access</h2>
-      <div className="mt-3 border-b border-club-900/10 pb-4"><RolesPanel m={m} /><FamilyPanel m={m} /></div>
+      <div className="mt-3 border-b border-club-900/10 pb-4"><RolesPanel m={m} /><StaffTeamsPanel m={m} /><FamilyPanel m={m} /></div>
       <div className="mt-4 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <div>
           <p className="text-sm font-semibold">Sign-in</p>

@@ -3,7 +3,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCrm } from "@/lib/crm/store";
-import { isAdmin } from "@/lib/crm/perm";
+import { isAdmin, teamsOf } from "@/lib/crm/perm";
 import { TEAMS } from "@/lib/crm/schema";
 import { canDelete, canEditFolder, canMakeAlbum, canSeeFolder, canUpload, myTeams, shrinkPhoto, teamSlug, whoCanSee, whoCanUpload, type AlbumLink, type ClubFile, type Folder } from "@/lib/crm/files";
 import { isPhone, original, prepare, sharePhotos, zipPhotos, type Prepared } from "@/lib/crm/download";
@@ -354,7 +354,7 @@ function Album({ f }: { f: Folder }) {
 function NewAlbum({ area, onDone }: { area: "club" | "team"; onDone: () => void }) {
   const { user } = useCrm();
   const router = useRouter();
-  const team = area === "team" ? (isAdmin(user) ? TEAMS[0] : user?.f.team) : undefined;
+  const team = area === "team" ? (isAdmin(user) ? TEAMS[0] : (teamsOf(user)[0] ?? user?.f.team)) : undefined;
   const blank: Folder = { id: "", name: "", kind: "photos", area, team, about: "", custom: true, from: "", to: "", links: [] };
   return <AlbumForm folder={blank} photos={[]} onDone={(saved) => { onDone(); if (saved) router.push(`/crm/photos/?album=${saved.id}`); }} />;
 }
@@ -390,7 +390,7 @@ function Photos() {
       </section>
       {teams.length > 0 && (
         <section>
-          <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Teams</h2>{(isAdmin(user) || canMakeAlbum(user, "team", user.f.team)) && newBtn("team")}</div>
+          <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Teams</h2>{(isAdmin(user) || teamsOf(user).some((t) => canMakeAlbum(user, "team", t))) && newBtn("team")}</div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {teams.map((f) => (
               <div key={f.id} className="relative min-w-0">

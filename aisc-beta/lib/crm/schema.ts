@@ -65,6 +65,7 @@ export const FIELDS: Field[] = [
   F("Membership", "paymentDate", "Payment date", "private", { kind: "date" }),
   F("Membership", "paymentMethod", "Payment method", "private", { list: "PayMethods" }),
   F("Hockey", "team", "Team", "all", { list: "Teams" }),
+  F("Hockey", "staffTeams", "Teams they coach or manage", "all", { kind: "multi" }),
   F("Hockey", "position", "Position", "all", { list: "Positions" }),
   F("Hockey", "shirtNumber", "Shirt number"),
   F("Hockey", "playhqId", "PlayHQ / Hockey NZ ID", "care"),

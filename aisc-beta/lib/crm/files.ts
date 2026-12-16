@@ -2,7 +2,7 @@
 // In the real build these live in Supabase Storage and the rules below run as database access rules.
 import { gallery } from "@/lib/media";
 import { TEAMS } from "./schema";
-import { childrenOf, has, isAdmin, seesAllPhotos, seesAllTeamDocs, seesCommittee } from "./perm";
+import { childrenOf, has, isAdmin, teamsOf, seesAllPhotos, seesAllTeamDocs, seesCommittee } from "./perm";
 import type { Member } from "./types";
 
 export type FolderKind = "photos" | "docs";
@@ -66,6 +66,7 @@ export function allFolders(custom: Folder[], meta: Record<string, Partial<Folder
 export function myTeams(u: Member, all: Member[]): string[] {
   const t = new Set<string>();
   if (u.f.team && has(u, "Coach", "Manager", "Player", "Youth player", "Junior player")) t.add(u.f.team);
+  for (const s of teamsOf(u)) t.add(s);
   for (const c of childrenOf(u, all)) if (c.f.team) t.add(c.f.team);
   return [...t];
 }
@@ -84,7 +85,7 @@ export function canSeeFolder(u: Member | null, f: Folder, all: Member[], grants:
 export function canUpload(u: Member | null, f: Folder, editGrants: string[] = []): boolean {
   if (!u) return false;
   if (isAdmin(u) || editGrants.includes(f.id)) return true;
-  return f.area === "team" && has(u, "Coach", "Manager") && u.f.team === f.team;
+  return f.area === "team" && !!f.team && teamsOf(u).includes(f.team);
 }
 // Rename, re-date or delete a file, and change an album's details.
 export const canEditFolder = canUpload;
@@ -92,7 +93,7 @@ export const canDelete = (u: Member | null, file: ClubFile, f?: Folder, editGran
   !!u && (file.by === u.f.username || (!!f && canEditFolder(u, f, editGrants)) || isAdmin(u));
 // Admins make albums anywhere; coaches and managers make extra albums for their own team.
 export const canMakeAlbum = (u: Member | null, area: "club" | "team", team?: string) =>
-  !!u && (isAdmin(u) || (area === "team" && has(u, "Coach", "Manager") && u.f.team === team));
+  !!u && (isAdmin(u) || (area === "team" && !!team && teamsOf(u).includes(team)));
 
 // ---- Sample content ----
 const hockey = gallery.filter((g) => g.album === "Hockey").map((g) => g.src);

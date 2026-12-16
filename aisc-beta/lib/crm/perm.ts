@@ -24,7 +24,10 @@ export const isStaff = (u: Member | null) => has(u, "Admin", "Coach", "Manager")
 // Teams a coach or manager looks after: their Team field.
 export function teamsOf(u: Member | null): string[] {
   if (!u) return [];
-  return has(u, "Coach", "Manager") && u.f.team ? [u.f.team] : [];
+  if (!has(u, "Coach", "Manager")) return [];
+  // Coaches and managers can run several teams, which may differ from the team they play in.
+  const staff = splitList(u.f.staffTeams);
+  return staff.length ? staff : u.f.team ? [u.f.team] : [];
 }
 export function childrenOf(u: Member | null, all: Member[]): Member[] {
   if (!u) return [];

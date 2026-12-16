@@ -11,7 +11,7 @@ function Messages() {
   const { user, members, outbox, send } = useCrm();
   const sp = useSearchParams();
   const admin = isAdmin(user);
-  const groups = wholeClub(user) ? ["All active members", ...TEAMS, "Tag: Volunteer", "Tag: Fees owing"] : teamsOf(user).length ? teamsOf(user) : user?.f.team ? [user.f.team] : [];
+  const groups = wholeClub(user) ? ["All active members", ...TEAMS, "Tag: Volunteer", "Tag: Fees owing"] : [...new Set([...teamsOf(user), ...(user?.f.team ? [user.f.team] : [])])];
   const [to, setTo] = useState(sp.get("team") && groups.includes(sp.get("team")!) ? sp.get("team")! : groups[0] ?? "");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
