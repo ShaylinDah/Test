@@ -177,3 +177,23 @@ for (let i = 0; i < 4; i++) {
   Object.assign(m.f, { position: pick(["Defender", "Midfielder", "Striker"]), shirtSize: pick(["S", "M", "L"]), memberSince: "2027", seasons: "", feesPaid: i < 2 ? "Yes" : "No", amountPaid: i < 2 ? "250" : "", paymentDate: i < 2 ? date(2026, 11, 20 + i) : "", paymentMethod: i < 2 ? "PlayHQ" : "" });
   m.f.tags = `New for 2027, Needs uniform, ${i < 2 ? "Fees paid" : "Fees owing"}`;
 }
+
+// Fuller squads so every youth and senior men's team can fill a game-day line-up (11 on the pitch plus a bench).
+// Added last so the sample people above stay the same.
+const fullSquad: [string, number, [number, number], string][] = [
+  ["Premier Intercity Men", 16, [18, 30], "Playing member"],
+  ["Premier Intercity Reserve Men", 16, [18, 34], "Playing member"],
+  ["Division 1 Men", 15, [18, 45], "Playing member"],
+  ["Division 3 Men A", 14, [18, 55], "Playing member"],
+  ["Division 3 Men B", 14, [18, 55], "Playing member"],
+  ["Youth U18", 15, [14, 17], "Junior playing member"],
+];
+for (const [team, target, age, type] of fullSquad) {
+  const youth = team.startsWith("Youth");
+  for (let i = byTeam[team].length; i < target; i++) {
+    const m = person({ team, female: false, age, role: youth ? "Youth player" : "Player", type, tags: [youth ? "Youth" : "Senior", "Uniform issued"], extra: youth ? { school: pick(schools) } : {} });
+    if (i === target - 1) { m.f.position = "Goalkeeper"; m.f.tags += ", Goalkeeper"; }
+    byTeam[team].push(m);
+    for (const s of sampleSessions) if (s.team === team && r() < 0.75) s.present.push(m.id);
+  }
+}

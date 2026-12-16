@@ -8,6 +8,7 @@ import { attendance, dmy } from "@/lib/crm/util";
 import { splitList, TEAMS, isPlayer, PLAYER_ROLES } from "@/lib/crm/schema";
 import type { Member } from "@/lib/crm/types";
 import { ASSOCIATE_FEE, events, keyDates, posts, results, teams, thisWeekend } from "@/lib/data";
+import LineupCard from "@/components/crm/LineupCard";
 import { Badge, Bars, MemberLink, btn, btnLight, card, fmt, fullName } from "@/components/crm/ui";
 
 /* ---------- Role tabs ---------- */
@@ -427,6 +428,8 @@ function TeamDash({ u, manager }: { u: Member; manager: boolean }) {
           : <StatCard icon={ICONS.alert} label="Missed last session" value={missed.length} note={missed.length ? "Check in with them" : "Full house"} tone={missed.length ? "red" : "green"} />}
       </div>
 
+      <LineupCard team={t} staff />
+
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel title="Games and training"><NextGame teamName={t} /></Panel>
         <Panel title="Squad availability" className="lg:col-span-2">
@@ -492,6 +495,7 @@ function PlayerDash({ m }: { m: Member }) {
   return (
     <div className="space-y-4">
       <PlayerCards m={m} />
+      <LineupCard team={m.f.team} highlight={m.id} />
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel title={m.f.team || "My team"}>
           {m.f.position && <p className="-mt-2 mb-3 text-sm text-club-900/60">{m.f.position}{m.f.shirtNumber && ` · #${m.f.shirtNumber}`}</p>}
@@ -537,6 +541,7 @@ function ParentDash({ u }: { u: Member }) {
               <Link href={`/crm/member/?id=${k.id}`} className="ml-auto font-semibold text-club-700 hover:underline">Change</Link>
             </div>
             <div className="mt-4 rounded-xl border border-club-900/10 p-4"><NextGame teamName={k.f.team} /></div>
+            <div className="mt-4"><LineupCard team={k.f.team} highlight={k.id} /></div>
           </section>
         ))}
       </div>
