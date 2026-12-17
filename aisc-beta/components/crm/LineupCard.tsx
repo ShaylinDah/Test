@@ -45,7 +45,7 @@ export default function LineupCard({ team, staff, highlight }: { team?: string; 
             <button
               className={btnLight}
               disabled={busy}
-              onClick={async () => { setBusy(true); try { await shareOrSave(await lineupPng(lineupSvg(l, byId, when), `${team} line-up ${l.date}.png`)); } finally { setBusy(false); } }}
+              onClick={async () => { setBusy(true); try { await shareOrSave(await lineupPng(lineupSvg(l, byId), `${team} line-up ${l.date}.png`)); } finally { setBusy(false); } }}
             >
               {busy ? "Making the picture…" : "Save as picture"}
             </button>

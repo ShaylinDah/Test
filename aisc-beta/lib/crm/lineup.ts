@@ -60,10 +60,15 @@ export function publishedFor(lineups: Lineup[], team?: string) {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const short = (m?: Member) => (m ? `${(m.f.preferredName || m.f.firstName)} ${m.f.lastName[0] ?? ""}.` : "");
 
-/** The line-up drawn as an SVG picture (1080 x 1500), for sharing in WhatsApp or saving to Photos. */
-export function lineupSvg(l: Lineup, byId: Map<string, Member>, when: string) {
+/** Size of the saved picture (portrait, good for WhatsApp and phone photos). */
+export const PIC_W = 1080, PIC_H = 1720;
+const longDate = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-NZ", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+/** The line-up drawn as an SVG picture, for sharing in WhatsApp or saving to Photos.
+ *  It shows the team, who they're playing, the venue and turf, the date and start time, the formation, the starting line-up and the bench. */
+export function lineupSvg(l: Lineup, byId: Map<string, Member>) {
   const f = formationOf(l.formation);
-  const W = 1080, top = 230, PH = 980, PW = 940, px = 70;
+  const W = PIC_W, top = 400, PH = 980, PW = 940, px = 70;
   const spot = (s: Spot) => {
     const cx = px + (s.x / 100) * PW, cy = top + (s.y / 100) * PH;
     const m = byId.get(l.spots[s.id] ?? "");
@@ -73,13 +78,25 @@ export function lineupSvg(l: Lineup, byId: Map<string, Member>, when: string) {
       <text x="${cx}" y="${cy + 84}" text-anchor="middle" font-size="26" font-weight="700" fill="#ffffff">${esc(short(m) || "Open")}</text></g>`;
   };
   const bench = l.bench.map((id) => byId.get(id)).filter(Boolean) as Member[];
-  const benchText = bench.length ? bench.map((m) => short(m)).join("  ·  ") : "No bench players";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="1500" viewBox="0 0 ${W} 1500" font-family="Helvetica, Arial, sans-serif">
-  <rect width="${W}" height="1500" fill="#04301b"/>
+  // Bench names as chips, four to a row.
+  const by = top + PH + 60;
+  const chips = bench.map((m, i) => {
+    const x = px + (i % 4) * 235, y = by + 30 + Math.floor(i / 4) * 64;
+    return `<rect x="${x}" y="${y}" width="220" height="50" rx="25" fill="rgba(255,255,255,0.12)"/><text x="${x + 110}" y="${y + 34}" text-anchor="middle" font-size="26" font-weight="700" fill="#ffffff">${esc(`${i + 1}. ${short(m)}`)}</text>`;
+  }).join("");
+  const when = `${longDate(l.date)}${l.time ? `  ·  ${l.time} start` : ""}`;
+  const where = l.venue || "Venue to be confirmed";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${PIC_H}" viewBox="0 0 ${W} ${PIC_H}" font-family="Helvetica, Arial, sans-serif">
+  <rect width="${W}" height="${PIC_H}" fill="#04301b"/>
   <rect x="0" y="0" width="${W}" height="10" fill="#c8102e"/>
-  <text x="70" y="88" font-size="30" font-weight="700" fill="#ffffff" opacity="0.7" letter-spacing="3">AISC GAME DAY</text>
-  <text x="70" y="146" font-size="50" font-weight="800" fill="#ffffff">${esc(l.team)}</text>
-  <text x="70" y="196" font-size="32" fill="#ffffff" opacity="0.85">v ${esc(l.opponent)}  ·  ${esc(when)}  ·  ${esc(f.name)}</text>
+  <text x="70" y="82" font-size="28" font-weight="700" fill="#ffffff" opacity="0.7" letter-spacing="3">AISC GAME DAY</text>
+  <text x="70" y="146" font-size="54" font-weight="800" fill="#ffffff">${esc(l.team)}</text>
+  <text x="70" y="206" font-size="44" font-weight="700" fill="#ffffff">v ${esc(l.opponent)}</text>
+  <g font-size="30" fill="#ffffff">
+    <text x="70" y="268"><tspan font-weight="700" fill="#f2b8c0">When  </tspan><tspan opacity="0.92">${esc(when)}</tspan></text>
+    <text x="70" y="316"><tspan font-weight="700" fill="#f2b8c0">Where  </tspan><tspan opacity="0.92">${esc(where)}</tspan></text>
+    <text x="70" y="364"><tspan font-weight="700" fill="#f2b8c0">Formation  </tspan><tspan opacity="0.92">${esc(f.name)}</tspan></text>
+  </g>
   <rect x="${px}" y="${top}" width="${PW}" height="${PH}" rx="18" fill="#1a8a4c"/>
   <g stroke="#ffffff" stroke-opacity="0.55" stroke-width="4" fill="none">
     <rect x="${px + 20}" y="${top + 20}" width="${PW - 40}" height="${PH - 40}"/>
@@ -88,9 +105,9 @@ export function lineupSvg(l: Lineup, byId: Map<string, Member>, when: string) {
     <path d="M ${px + PW / 2 - 260} ${top + PH - 20} A 260 260 0 0 1 ${px + PW / 2 + 260} ${top + PH - 20}"/>
   </g>
   ${f.spots.map(spot).join("\n")}
-  <text x="70" y="${top + PH + 70}" font-size="30" font-weight="800" fill="#ffffff" letter-spacing="2">BENCH</text>
-  <text x="70" y="${top + PH + 118}" font-size="30" fill="#ffffff" opacity="0.9">${esc(benchText)}</text>
-  <text x="70" y="1470" font-size="24" fill="#ffffff" opacity="0.5">Auckland Indian Sports Club</text>
+  <text x="70" y="${by}" font-size="30" font-weight="800" fill="#ffffff" letter-spacing="2">BENCH${bench.length ? ` (${bench.length})` : ""}</text>
+  ${bench.length ? chips : `<text x="70" y="${by + 60}" font-size="28" fill="#ffffff" opacity="0.8">No bench players</text>`}
+  <text x="70" y="${PIC_H - 30}" font-size="24" fill="#ffffff" opacity="0.5">Auckland Indian Sports Club</text>
 </svg>`;
 }
 
@@ -100,7 +117,7 @@ export async function lineupPng(svg: string, name: string): Promise<File> {
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   await img.decode();
   const c = document.createElement("canvas");
-  c.width = 1080; c.height = 1500;
+  c.width = PIC_W; c.height = PIC_H;
   c.getContext("2d")!.drawImage(img, 0, 0);
   const blob: Blob = await new Promise((ok) => c.toBlob((b) => ok(b!), "image/png"));
   return new File([blob], name, { type: "image/png" });
